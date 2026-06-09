@@ -1,0 +1,18 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Admin extends Model
+{
+    protected $fillable = [
+        'product_image',
+        'product_name',
+        'product_description',
+        'price',
+        'product_performance',
+        'product_control',
+        'product_spin'
+    ];
+}

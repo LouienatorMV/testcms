@@ -9,6 +9,59 @@
 <script src="https://cdn.tailwindcss.com"></script>
 </head>
 
+<style>
+    .range-wrapper {
+    position: relative;
+}
+
+.range {
+    width: 100%;
+    position: relative;
+    z-index: 2;
+}
+
+/* Background track */
+.range-wrapper::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 6px;
+    background: rgba(255,255,255,0.1);
+    transform: translateY(-50%);
+    border-radius: 999px;
+}
+
+/* Glow fill */
+.spec-bar-glow {
+    position: absolute;
+    top: 40%;
+    left: 2px;
+    height: 4px;
+    width: 0%;
+    transform: translateY(-50%);
+    border-radius: 999px;
+    background: #D8FF00;
+    box-shadow: 0 0 12px #D8FF00;
+    transition: width 0.2s ease;
+    z-index: 1;
+}
+
+.spec-bar-glow {
+    transition: width 0.25s ease;
+}
+
+.spec-bar-glow.active {
+    animation: pulse 0.3s ease;
+}
+
+@keyframes pulse {
+    0% { box-shadow: 0 0 0px #D8FF00; }
+    50% { box-shadow: 0 0 20px #D8FF00; }
+    100% { box-shadow: 0 0 12px #D8FF00; }
+}
+</style>
 <body class="bg-slate-100">
 
 <!-- Hero Header -->
@@ -165,78 +218,44 @@
                 <div
                     class="grid md:grid-cols-3 gap-6">
 
-                    <!-- Performance -->
-                    <div
-                        class="bg-white/10 rounded-2xl p-6">
+                    <!-- PERFORMANCE -->
+<div class="stat-box bg-white/10 rounded-2xl p-6">
+    <label class="font-bold text-[#D8FF00]">PERFORMANCE</label>
 
-                        <label
-                            class="font-bold text-[#D8FF00]">
-                            PERFORMANCE
-                        </label>
+    <div class="range-wrapper mt-4">
+        <input name="product_performance" type="range" min="1" max="100" value="90" class="range">
+        <div class="spec-bar-glow"></div>
+    </div>
 
-                        <input
-                            name="product_performance"
-                            type="range"
-                            min="1"
-                            max="100"
-                            value="{{ old('product_performance', $product->product_performance) }}"
-                            class="w-full mt-4">
+    <input name="product_performance" type="number" value="{{ old('product_performance', $product->product_performance) }}"
+        class="number mt-4 w-full bg-white text-black rounded-lg p-3">
+</div>
 
-                        <input
-                            name="product_performance"
-                            type="number"
-                            value="{{ old('product_performance', $product->product_performance) }}"
-                            class="mt-4 w-full bg-white text-black rounded-lg p-3">
-                    </div>
+<!-- CONTROL -->
+<div class="stat-box bg-white/10 rounded-2xl p-6">
+    <label class="font-bold text-[#D8FF00]">CONTROL</label>
 
-                    <!-- Control -->
-                    <div
-                        class="bg-white/10 rounded-2xl p-6">
+    <div class="range-wrapper mt-4">
+        <input name="product_control" type="range" min="1" max="100" value="85" class="range">
+        <div class="spec-bar-glow"></div>
+    </div>
 
-                        <label
-                            class="font-bold text-[#D8FF00]">
-                            CONTROL
-                        </label>
+    <input name="product_control" type="number" value="{{ old('product_control', $product->product_control) }}"
+        class="number mt-4 w-full bg-white text-black rounded-lg p-3">
+</div>
 
-                        <input
-                        name="product_control"
-                            type="range"
-                            min="1"
-                            max="100"
-                            value="{{ old('product_control', $product->product_control) }}"
-                            class="w-full mt-4">
+<!-- SPIN -->
+<div class="stat-box bg-white/10 rounded-2xl p-6">
+    <label class="font-bold text-[#D8FF00]">SPIN</label>
 
-                        <input
-                            name="product_control"
-                            type="number"
-                            value="{{ old('product_control', $product->product_control) }}"
-                            class="mt-4 w-full bg-white text-black rounded-lg p-3">
-                    </div>
+    <div class="range-wrapper mt-4">
+        <input name="product_spin" type="range" min="1" max="100" value="92" class="range">
+        <div class="spec-bar-glow"></div>
+    </div>
 
-                    <!-- Spin -->
-                    <div
-                        class="bg-white/10 rounded-2xl p-6">
-
-                        <label
-                            class="font-bold text-[#D8FF00]">
-                            SPIN
-                        </label>
-
-                        <input
-                            name="product_spin"
-                            type="range"
-                            min="1"
-                            max="100"
-                            value="{{ old('product_spin', $product->product_spin) }}"
-                            class="w-full mt-4">
-
-                        <input
-                            name="product_spin"
-                            type="number"
-                            value="{{ old('product_spin', $product->product_spin) }}"
-                            class="mt-4 w-full bg-white text-black rounded-lg p-3">
-                    </div>
-
+    <input name="product_spin" type="number" value="{{ old('product_spin', $product->product_spin) }}"
+        class="number mt-4 w-full bg-white text-black rounded-lg p-3">
+</div>
                 </div>
 
             </div>
@@ -284,6 +303,34 @@ document.getElementById('productImage').addEventListener('change', function(e) {
 
     reader.readAsDataURL(file);
 
+});
+
+document.querySelectorAll('.stat-box').forEach(box => {
+    const range = box.querySelector('.range');
+    const number = box.querySelector('.number');
+    const glow = box.querySelector('.spec-bar-glow');
+
+    function update(value) {
+        const val = Math.min(100, Math.max(1, value));
+
+        range.value = val;
+        number.value = val;
+
+        glow.style.width = val + '%';
+    }
+
+    // init
+    update(range.value);
+
+    // range input
+    range.addEventListener('input', e => {
+        update(e.target.value);
+    });
+
+    // number input
+    number.addEventListener('input', e => {
+        update(e.target.value);
+    });
 });
 </script>
 

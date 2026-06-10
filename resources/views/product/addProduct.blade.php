@@ -25,14 +25,18 @@
 <body>
     <h1>Add product</h1>
 
-    @if(session('success'))
-        <script>
-            alert("{{ session('success') }}");
-        </script>
-    @endif
+    
 
 <form method="POST" action="{{ route('products.store') }}" enctype="multipart/form-data">
     @csrf
+    @if(session('success'))
+        <script>
+            alert(@json(session('Added successfully!')));
+        </script>
+    @endif
+    @error('product_name')
+    <div style="color:red">{{ $message }}</div>
+@enderror
     <input type="file" name="product_image">
 
     <label>Name:</label>

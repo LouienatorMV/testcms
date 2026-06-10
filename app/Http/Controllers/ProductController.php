@@ -3,18 +3,32 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Services\ProductService;
 use Illuminate\Http\Request;
-// use Illuminate\Support\Str;
+use Illuminate\Support\Str;
 
 class ProductController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
+    protected $productService;
+
     public function index()
     {
         $products = Product::all();
         return view('home', compact('products'));
+    }
+
+    public function all()
+    {
+        $products = Product::all();
+        return view('product.allProduct', compact('products'));
+    }
+
+    public function __construct(ProductService $productService)
+    {
+        $this->productService = $productService;
     }
 
     /**
@@ -22,7 +36,9 @@ class ProductController extends Controller
      */
     public function create()
     {
-        
+        // dd('controller reached');
+        $products = Product::all();
+        return view('admin.contents.addProduct', compact('products'));
     }
 
     /**
@@ -30,7 +46,9 @@ class ProductController extends Controller
      */
     public function store(Request $request)
     {
-       
+        $product = $this->productService->createProduct($request);
+
+        return redirect('admin/dashboard')->with('success', 'Product Added Successfully!');
     }
 
     /**
@@ -46,11 +64,10 @@ class ProductController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    // public function edit($id)
-    // {
-    //     $product = Product::findOrFail($id);
-    //     return view('product.editProduct', compact('product'));
-    // }
+    public function edit($id)
+    {
+        //
+    }
 
     /**
      * Update the specified resource in storage.
@@ -65,7 +82,8 @@ class ProductController extends Controller
      */
     public function destroy($id)
     {
-        
+          $this->productService->deleteProduct($id);
+          return back()->with('success', 'Product deleted successfully!');
     }
     
 }

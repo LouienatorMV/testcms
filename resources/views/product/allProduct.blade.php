@@ -69,9 +69,36 @@
 </div>
 </aside>
 <!-- Product Grid -->
-<div class="md:col-span-9">
+<div class="md:col-span-9" style="margin-top: 3em">
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter">
-<!-- Product Card 1 -->
+
+    @foreach ($products as $product)
+
+        <div class="product-card group relative bg-surface-container-lowest transition-all duration-500 hover:-translate-y-2">
+            <div class="relative overflow-hidden aspect-[4/5] bg-surface-container-low p-8 flex items-center justify-center">
+            <img alt="{{ $product->product_name }}" class="w-full h-full object-contain mix-blend-multiply group-hover:scale-110 transition-transform duration-700" data-alt="A professional-grade elongated pickleball racket featuring a sophisticated matte black finish with vibrant yellow highlights. The product is shot from a low angle on a minimalist high-key white background to emphasize its powerful aerodynamic shape. The lighting creates soft, navy-tinted ambient shadows, suggesting elite status and precision engineering." src="{{ asset('images/' . $product->product_image) }}" />
+            <button class="quick-add absolute bottom-0 left-0 w-full py-5 bg-primary text-on-surface font-headline-md text-sm tracking-widest uppercase opacity-0 translate-y-4 transition-all duration-300 z-10">
+                                            Quick Add
+                                        </button>
+            </div>
+            <div class="p-6">
+            <div class="flex items-center gap-1 mb-2">
+            <span class="material-symbols-outlined text-primary text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+            <span class="material-symbols-outlined text-primary text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+            <span class="material-symbols-outlined text-primary text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+            <span class="material-symbols-outlined text-primary text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+            <span class="material-symbols-outlined text-secondary text-sm">star</span>
+            <span class="text-caption text-secondary font-label-bold ml-1">(89)</span>
+            </div>
+            <h3 class="font-headline-md text-lg mb-1">{{ $product->name }}</h3>
+            <p class="text-secondary font-body-md text-sm mb-4">High Power Core</p>
+            <span class="font-headline-md text-xl">₱{{ $product->price }}</span>
+            </div>
+            </div>
+
+    @endforeach
+
+{{-- <!-- Product Card 1 -->
 <div class="product-card group relative bg-surface-container-lowest transition-all duration-500 hover:-translate-y-2">
 <div class="relative overflow-hidden aspect-[4/5] bg-surface-container-low p-8 flex items-center justify-center">
 <img alt="Apex Carbon 2.0" class="w-full h-full object-contain mix-blend-multiply group-hover:scale-110 transition-transform duration-700" data-alt="A premium carbon fiber pickleball paddle with sleek electric lime accents, positioned dynamically on a clean slate background. The lighting is crisp and studio-quality, highlighting the technical weave texture of the surface. The aesthetic is high-performance athletic, utilizing a deep navy and neon green color palette for a professional, high-velocity feel." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDZrDDBmAvaCMLmo70AFFsljglPlpZXiMJQoGc6RLCBPZU4QzxvJv5tNMKeT348noI76kEDGn3ZoloP_qnxxlgFpnl_iAHwSGdoI4969k6Xx6WQbfoHq3cA1JqcKqU22kxdvQVYZuT0Gv3bjhLBp7NkVlUB9up1AP730SebU9HfbikRuYiaYVOfiIBnsHrt4LnKczWJVbIUH9AgheqKU4khU5EdteD2uJUqSZ-9WwJVh4iugywrKKU3WmOT1Oy3jQuOCeYkcLSx7eA"/>
@@ -225,7 +252,7 @@
 <button class="p-2 border border-outline hover:border-primary hover:text-primary transition-all">
 <span class="material-symbols-outlined">chevron_right</span>
 </button>
-</div>
+</div> --}}
 </div>
 </div>
 </main>

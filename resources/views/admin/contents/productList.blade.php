@@ -55,7 +55,7 @@
                     Edit
             </a>
 
-                <form action="{{ route('products.destroy', $product->id) }}" method="POST" class="flex-1">
+                <form action="{{ route('admin.products.destroy', $product->id) }}" method="POST" class="flex-1">
                     @csrf
                     @method('DELETE')
                     <button class="flex-1 bg-red-500 text-white py-3 rounded-lg" type="submit" onclick="return confirm('Are you sure you want to delete?')" class="w-full border border-slate-300 py-3 rounded-lg hover:bg-slate-100" style="width: 100%">

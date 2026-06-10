@@ -23,7 +23,13 @@ class ProductRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+            'product_name' => 'required',
+            'price' => 'required|numeric|max:99999.99',
+            'product_image' => 'required|image',
+            
+            'product_performance' => 'required|integer|min:0|max:100',
+            'product_control' => 'required|integer|min:0|max:100',
+            'product_spin' => 'required|integer|min:0|max:100',
         ];
     }
 }

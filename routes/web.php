@@ -1,9 +1,10 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\UserController;
-// use App\Models\Product;
 use Illuminate\Support\Facades\Route;
 
 
@@ -21,12 +22,10 @@ Route::get('/register', function () {
     return view('user.register');
 })->name('register');
 
-Route::get('/product/all', [ProductController::class, 'index']);
+// Route::get('/product/all', [ProductController::class, 'all'])->name('all');
 
 Route::prefix('product')->group(function() {
-    Route::get('/all', function() {
-        return view('product.allProduct');
-    })->name('allproduct');
+    Route::get('/all', [ProductController::class, 'all'])->name('allproduct');
 
     Route::get('/cart', function() {
         return view('product.cart');
@@ -53,11 +52,11 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/admin/products', [AdminController::class, 'index']);
 
     // CREATE FORM
-    Route::get('/admin/contents/addProduct', [AdminController::class, 'create'])
+    Route::get('/admin/contents/addProduct', [ProductController::class, 'create'])
         ->name('addproduct');
 
     // STORE PRODUCT (ONLY ONE)
-    Route::post('/admin/contents/addProduct', [AdminController::class, 'store'])
+    Route::post('/admin/contents/addProduct', [ProductController::class, 'store'])
         ->name('addproduct.store');
 
     // EDIT
@@ -68,11 +67,27 @@ Route::middleware(['auth', 'admin'])->group(function () {
         ->name('product.update');
 
     // DELETE
-    Route::delete('/admin/products/{product}', [AdminController::class, 'destroy'])->name('products.destroy');
+    Route::delete('/admin/products/{product}', [ProductController::class, 'destroy'])->name('admin.products.destroy');
 
     // USERS
     Route::get('/admin/users', [UserController::class, 'login']);
  
+});
+
+Route::middleware(['auth'])->group(function () {
+
+    Route::prefix('cart')->group(function () {
+        Route::get('/', [CartController::class, 'index']);
+        Route::post('/add', [CartController::class, 'add']);
+        Route::post('/update', [CartController::class, 'update']);
+        Route::delete('/remove/{id}', [CartController::class, 'remove']);
+    });
+
+    Route::prefix('orders')->group(function () {
+        Route::post('/checkout', [OrderController::class, 'checkout']);
+        Route::get('/', [OrderController::class, 'index']);
+        Route::get('/{id}', [OrderController::class, 'show']);
+    });
 });
 
 Route::get('/products', [ProductController::class, 'index']);

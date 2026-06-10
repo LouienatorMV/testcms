@@ -68,39 +68,39 @@
 </div>
 </div>
 <!-- Technical Performance Specs -->
-<div class="space-y-4 pt-4">
-<h3 class="font-label-bold text-label-bold text-on-surface uppercase tracking-wider">Performance Profile</h3>
-<div class="space-y-4">
-<div class="space-y-2">
-<div class="flex justify-between text-caption font-bold uppercase">
-<span>Power</span>
-<span class="text-primary">{{ $products->product_performance }}/100</span>
-</div>
-<div class="h-3 w-full bg-secondary/10 rounded-full overflow-hidden">
-<div class="h-full bg-primary-fixed spec-bar-glow rounded-full" style="width: 95%"></div>
-</div>
-</div>
-<div class="space-y-2">
-<div class="flex justify-between text-caption font-bold uppercase">
-<span>Control</span>
-<span class="text-primary">{{ $products->product_control }}/100</span>
-</div>
-<div class="h-3 w-full bg-secondary/10 rounded-full overflow-hidden">
-<div class="h-full bg-primary-fixed spec-bar-glow rounded-full" style="width: 88%"></div>
-</div>
-</div>
-<div class="space-y-2">
-<div class="flex justify-between text-caption font-bold uppercase">
-<span>Spin</span>
-<span class="text-primary">{{ $products->product_spin }}/100</span>
-</div>
-<div class="h-3 w-full bg-secondary/10 rounded-full overflow-hidden">
-<div class="h-full bg-primary-fixed spec-bar-glow rounded-full" style="width: 98%"></div>
-</div>
-</div>
-</div>
-</div>
-</div>
+        <div class="space-y-4 pt-4">
+            <h3 class="font-label-bold text-label-bold text-on-surface uppercase tracking-wider">Performance Profile</h3>
+            <div class="space-y-4">
+                <div class="space-y-2">
+                    <div class="flex justify-between text-caption font-bold uppercase">
+                        <span>Power</span>
+                        <span class="text-primary">{{ $products->product_performance }}/100</span>
+                    </div>
+                    <div class="h-3 w-full bg-secondary/10 rounded-full overflow-hidden">
+                        <div class="h-full bg-primary-fixed spec-bar-glow rounded-full" style="width: {{ $products->product_performance }}%"></div>
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <div class="flex justify-between text-caption font-bold uppercase">
+                        <span>Control</span>
+                        <span class="text-primary">{{ $products->product_control }}/100</span>
+                    </div>
+                    <div class="h-3 w-full bg-secondary/10 rounded-full overflow-hidden">
+                        <div class="h-full bg-primary-fixed spec-bar-glow rounded-full" style="width: {{ $products->product_performance }}%"></div>
+                        </div>
+                    </div>
+                <div class="space-y-2">
+                    <div class="flex justify-between text-caption font-bold uppercase">
+                        <span>Spin</span>
+                        <span class="text-primary">{{ $products->product_spin }}/100</span>
+                    </div>
+                    <div class="h-3 w-full bg-secondary/10 rounded-full overflow-hidden">
+                        <div class="h-full bg-primary-fixed spec-bar-glow rounded-full" style="width: {{ $products->product_performance }}%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 <!-- Specifications Bento Grid -->
 <section class="mt-24 space-y-8">

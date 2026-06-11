@@ -8,8 +8,6 @@ use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 
-
-
 Route::get('product', function () {
     return view('product.product');
 });
@@ -27,15 +25,9 @@ Route::get('/register', function () {
 Route::prefix('product')->group(function() {
     Route::get('/all', [ProductController::class, 'all'])->name('allproduct');
 
-    Route::get('/cart', function() {
-        return view('product.cart');
-    })->name('cart');
-
-    // Route::get('/add', function() {
-    //     $products = App\Models\Product::all();
-
-    //     return view('product.addProduct', compact('products'));
-    // })->name('add');
+    // Route::get('/cart', function() {
+    //     return view('cart.list');
+    // })->name('cart');
 
     Route::get('/item', function() {
         return view('product.item');
@@ -76,11 +68,18 @@ Route::middleware(['auth', 'admin'])->group(function () {
 
 Route::middleware(['auth'])->group(function () {
 
+    // Route::get('/cart', function() {
+    //     return view('cart.list');
+    // })->name('cart');
+
     Route::prefix('cart')->group(function () {
         Route::get('/', [CartController::class, 'index']);
-        Route::post('/add', [CartController::class, 'add']);
+        Route::get('/cart', [CartController::class, 'list'])->name('cart');
+        Route::post('/cart/add/{product}', [CartController::class, 'add'])->name('cart.add');
         Route::post('/update', [CartController::class, 'update']);
-        Route::delete('/remove/{id}', [CartController::class, 'remove']);
+        Route::delete('/{id}', [CartController::class, 'remove'])->name('cart.remove');
+        // Route::delete('/remove/{id}', [CartController::class, 'remove']);
+        Route::post('/update', [CartController::class, 'update']);
     });
 
     Route::prefix('orders')->group(function () {
@@ -89,6 +88,9 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/{id}', [OrderController::class, 'show']);
     });
 });
+
+// Route::post('/cart/add/{id}', [CartController::class, 'add'])
+//     ->name('cart.add');
 
 Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/{product}', [ProductController::class, 'show']);

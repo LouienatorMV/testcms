@@ -55,7 +55,7 @@
                 <h3 class="font-headline-md text-headline-md uppercase text-on-surface leading-tight">{{ $product->product_name }}</h3>
                 <span class="font-headline-md text-headline-md text-primary">{{ $product->price }}</span>
                 </div>
-                <p class="font-body-md text-secondary">{{ \Illuminate\Support\Str::words($product->product_description, 16) }}</p>
+                <p style="margin-bottom: 1.4em;" class="font-body-md text-secondary">{{ \Illuminate\Support\Str::words($product->product_description, 16) }}</p>
                 <a href="{{ route('products.show', ['id' => $product->id]) }}" class="w-full py-4 border border-on-surface font-label-bold text-label-bold uppercase hover:bg-on-surface hover:text-surface transition-colors">
                                                 View Details
                 </a>
@@ -184,7 +184,7 @@
 <div class="w-12 h-12 rounded-full bg-secondary-container flex items-center justify-center font-bold text-on-secondary-container">MW</div>
 <div>
 <h5 class="font-label-bold text-label-bold text-on-surface uppercase">Marcus Walsh</h5>
-<p class="font-caption text-caption text-secondary">World Ranked #4</p>
+<p class="font-caption text-caption text-secondary" style="margin-bottom: 1.4em;">World Ranked #4</p>
 </div>
 </div>
 </div>

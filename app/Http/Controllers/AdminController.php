@@ -23,6 +23,7 @@ class AdminController extends Controller
     {
         $products = Product::all();
         $productCount = Product::count();
+        $userCount = User::where('role', 'user')->count();
         $totalPrice = $products->sum('price');
         $users = User::where('role', 'user')->get();
         return view('admin.dashboard', compact('productCount', 'products', 'totalPrice', 'users'));
@@ -66,39 +67,7 @@ class AdminController extends Controller
      */
     public function update(Request $request, $id)
     {
-
-         $product = Product::findOrFail($id);
-
-        $validated = $request->validate([
-            'product_name' => 'required',
-            'price' => 'required|numeric|max:99999.99',
-            'product_image' => 'nullable|image',
-        ]);
-
-        // default: keep old image
-        $filename = $product->product_image;
-
-        // if new image uploaded, replace it
-        if ($request->hasFile('product_image')) {
-            $file = $request->file('product_image');
-
-            $filename = Str::random(10) . '_' . $file->getClientOriginalName();
-
-            $file->move(public_path('images'), $filename);
-        }
-
-        // UPDATE instead of CREATE
-        $product->update([
-            'product_image' => $filename,
-            'product_name' => $request->product_name,
-            'product_description' => $request->product_description,
-            'price' => $request->price,
-            'product_performance' => $request->product_performance,
-            'product_control' => $request->product_control,
-            'product_spin' => $request->product_spin,
-        ]);
-
-        return redirect()->route('dashboard', )->with('success', 'Product updated successfully!');    
+        //
     }
 
     /**

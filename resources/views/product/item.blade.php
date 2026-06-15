@@ -37,7 +37,7 @@
 </div>
 </div>
 <h1 class="font-headline-lg text-headline-lg tracking-tight uppercase">{{ $products->product_name }}</h1>
-<p class="font-display-xl text-headline-md text-primary font-extrabold">${{ $products->price }}</p>
+<p class="font-display-xl text-headline-md text-primary font-extrabold">₱{{ $products->price }}</p>
 <p class="font-body-md text-body-md text-secondary leading-relaxed max-w-md">
                         {{ $products->product_description }}
                     </p>
@@ -61,10 +61,15 @@
 <button class="px-4 hover:bg-surface-container transition-colors material-symbols-outlined text-secondary" onclick="incrementQty()">add</button>
 </div>
 </div>
-<button class="flex-grow h-14 bg-primary-fixed text-on-primary-fixed font-headline-md text-body-lg font-bold uppercase transition-all hover:-translate-y-1 hover:shadow-lg active:scale-95 flex items-center justify-center gap-3">
+
+
+            <form action="{{ route('cart.add', $products->id) }}" method="POST">
+                @csrf
+                <button type="submit" class="flex-grow h-14 bg-primary-fixed text-on-primary-fixed font-headline-md text-body-lg font-bold uppercase transition-all hover:-translate-y-1 hover:shadow-lg active:scale-95 flex items-center justify-center gap-3">
 <span class="material-symbols-outlined">shopping_bag</span>
                             Add to Cart
                         </button>
+            </form>
 </div>
 </div>
 <!-- Technical Performance Specs -->

@@ -7,8 +7,8 @@
     </div>
 
     <div class="bg-white rounded-3xl p-8 shadow">
-        <p class="text-slate-500">Categories</p>
-        <h3 class="text-5xl font-black mt-2">0</h3>
+        <p class="text-slate-500">Users</p>
+        <h3 class="text-5xl font-black mt-2">{{ \App\Models\User::where('role', 'user')->count() }}</h3>
     </div>
 
     <div class="bg-white rounded-3xl p-8 shadow">

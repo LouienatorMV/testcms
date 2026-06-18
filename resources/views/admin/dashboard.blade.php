@@ -56,18 +56,22 @@
                 <!-- Product Grid Here -->
             </div>
 
-            {{-- <div id="categories" class="tab-content hidden">
-                <h2 class="text-4xl font-black">Categories</h2>
-            </div> --}}
-
             <div id="users" class="tab-content hidden">
                 <h2 class="text-4xl font-black">Customers</h2>
                 @include('admin.contents.customerList')
             </div>
 
-            {{-- <div id="settings" class="tab-content hidden">
-                <h2 class="text-4xl font-black">Settings</h2>
-            </div> --}}
+            {{-- Sub Tabs under pages --}}
+            <div id="home" class="tab-content hidden">
+                <h2 class="text-4xl font-black">Home Page</h2>
+                @include('admin.pages.home')
+            </div>
+
+            <div id="about" class="tab-content hidden">
+                <h2 class="text-4xl font-black">About Page</h2>
+                about tabs
+                <!-- Product Grid Here -->
+            </div>
 
 
         </div>
@@ -78,17 +82,7 @@
 
 <script>
 
-
-const sidebar = document.getElementById('sidebar');
-const menuBtn = document.getElementById('menuBtn');
-
-if(menuBtn){
-    menuBtn.addEventListener('click', () => {
-        sidebar.classList.toggle('-translate-x-full');
-    });
-}
-
-const links = document.querySelectorAll('.nav-link');
+const links = document.querySelectorAll('[data-tab]');
 const tabs = document.querySelectorAll('.tab-content');
 
 function showTab(tabId) {
@@ -127,23 +121,15 @@ function showTab(tabId) {
 }
 
 links.forEach(link => {
-
     link.addEventListener('click', () => {
-
-        const tabId = link.dataset.tab;
-
-        console.log('Clicked:', tabId);
-
-        showTab(tabId);
-
+        showTab(link.dataset.tab);
     });
-
 });
 
-const savedTab =
-    localStorage.getItem('activeTab') || 'dashboard';
+showTab(localStorage.getItem('activeTab') || 'dashboard');
 
-showTab(savedTab);
+
+
 
 </script>
 

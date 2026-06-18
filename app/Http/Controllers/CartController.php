@@ -19,12 +19,20 @@ class CartController extends Controller
     }
 
     public function list() {
-        $cart = session()->get('cart', []);
+         $cart = session()->get('cart', []);
+
         $products = Product::whereIn('id', array_keys($cart))->get();
-        $productCount = Product::count();
+        $productCount = $products->count();
         $totalPrice = $products->sum('price');
 
-        return view('cart.list', compact('products', 'totalPrice', 'productCount'));
+        $cartItems = collect();
+
+        return view('cart.list', compact(
+            'products',
+            'totalPrice',
+            'productCount',
+            'cartItems'
+        ));
     }
 
     public function index()

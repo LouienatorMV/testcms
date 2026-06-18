@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PageSectionController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -20,6 +21,8 @@ Route::get('/register', function () {
     return view('user.register');
 })->name('register');
 
+
+
 // Route::get('/product/all', [ProductController::class, 'all'])->name('all');
 
 Route::prefix('product')->group(function() {
@@ -32,6 +35,21 @@ Route::prefix('product')->group(function() {
     Route::get('/item', function() {
         return view('product.item');
     })->name('item');
+});
+
+
+// Route::get('/bloog', function () {
+//     return view('blog.list');
+// })->name('blog');
+
+Route::prefix('blog')->group(function() {
+    Route::get('/list', function() {
+        return view('blog.list');
+    })->name('blog.list');
+
+    Route::get('/item', function() {
+        return view('blog.item');
+    })->name('blog.item');
 });
 
 Route::middleware(['auth', 'admin'])->group(function () {
@@ -104,3 +122,10 @@ Route::get('/product/item/{id}', [ProductController::class, 'show'])->name('prod
 Route::get('/', [ProductController::class, 'index'])->name('home');
 
 Route::resource('products', ProductController::class)->only(['index']);
+
+
+// Sections for dynamic content
+Route::get('/cms/pages/home', [PageSectionController::class, 'home']);
+Route::post('/cms/pages/home', [PageSectionController::class, 'updateHome']);
+// Route::get('/sections/{page}', [AdminController::class, 'getSections'])->name('sections.get');
+// Route::post('/sections/{page}', [AdminController::class, 'updateSections'])->name('sections.update');

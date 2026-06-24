@@ -3,11 +3,14 @@
 namespace App\Http\Controllers;
 
 // use App\Models\cr;
+use App\Http\Controllers\Controller;
+use App\Models\Page;
 use App\Models\Product;
 use App\Models\User;
+use App\Services\PageSectionService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class AdminController extends Controller
 {
@@ -26,7 +29,10 @@ class AdminController extends Controller
         $userCount = User::where('role', 'user')->count();
         $totalPrice = $products->sum('price');
         $users = User::where('role', 'user')->get();
-        return view('admin.dashboard', compact('productCount', 'products', 'totalPrice', 'users'));
+        $page = Page::with('sections.fields')
+            ->where('slug', 'home')
+            ->firstOrFail();
+        return view('admin.dashboard', ['homePage' => $page], compact('productCount', 'products', 'totalPrice', 'users', 'page'));
     }
 
     /**

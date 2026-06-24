@@ -6,23 +6,17 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('page_sections', function (Blueprint $table) {
             $table->id();
 
-            $table->string('page');
+            $table->foreignId('page_id')
+                ->constrained('pages')
+                ->cascadeOnDelete();
+
+            $table->string('name');
             $table->string('section_key');
-
-            $table->string('title')->nullable();
-            $table->longText('content')->nullable();
-
-            $table->string('image')->nullable();
-            $table->json('data')->nullable();
-
             $table->integer('sort_order')->default(0);
             $table->boolean('is_active')->default(true);
 
@@ -30,11 +24,8 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        Schema::dropIfExists('page_sections');
+        Schema::dropIfExists('section_fields');
     }
 };

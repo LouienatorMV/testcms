@@ -2,10 +2,31 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Controller;
+use App\Models\Page;
+use App\Models\PageSection;
+use App\Services\PageSectionService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class PageSectionController extends Controller
 {
+    protected $service;
+
+    public function __construct(PageSectionService $service)
+    {
+        $this->service = $service;
+    }
+
+    public function dashboard(Request $request)
+    {
+        $page = $request->get('page', 'home');
+
+        $section = $this->service->getByPage($page);
+
+        return view('admin.dashboard', compact('page', 'section'));
+    }
+    
     /**
      * Display a listing of the resource.
      */
@@ -22,36 +43,87 @@ class PageSectionController extends Controller
         //
     }
 
+    public function store(Page $page)
+    {
+        dd('store method reached');
+        $section = $page->sections()->create([
+            'name' => 'New Section ' . time(),
+        ]);
+
+        return response()->json($section);
+    }
+
+    // public function store(Page $page)
+    // {
+    //      $page = Page::where('slug', $page)->firstOrFail();
+
+    //     $sectionCount = $page->sections()->count() + 1;
+
+    //     PageSection::create([
+    //         'page_id' => $page->id,
+    //         'name' => 'Section ' . $sectionCount,
+    //     ]);
+
+    //     return back()->with('success', 'Section added successfully.');
+    // }
+
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
-    {
-        //
-    }
+    // public function store(Request $request)
+    // {
+    //     $request->validate([
+    //         'page_id' => 'required|exists:pages,id',
+    //         'name' => 'required|string|max:255',
+    //     ]);
+
+    //     $page = Page::findOrFail($request->page_id);
+
+    //     $section = PageSection::create([
+    //         'page_id' => $page->id,
+    //         'name' => $request->name,
+    //         'section_key' => 'section_' . Str::random(10),
+    //         'sort_order' => 0,
+    //         'is_active' => true,
+    //     ]);
+
+    //     return back()->with('success', 'Section created.');
+    // }
 
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
-    {
-        //
-    }
+    // public function show($slug)
+    // {
+    //     $page->load('sections.fields');
+
+    // return view('home', compact('page'));
+    // }
 
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(string $id)
+    public function edit($page)
     {
-        //
+        $page = Page::where('slug', $page)
+            ->with('sections.fields')
+            ->firstOrFail();
+
+        return view('admin.pages.edit', compact('page'));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, Page $page, string $key)
     {
-        //
+        // $validated = $request->validate([
+        //     'value' => 'nullable',
+        // ]);
+
+        // $this->service->saveField($page->slug, $key, $validated['value'] ?? null);
+
+        // return back()->with('success', 'Updated successfully');
     }
 
     /**
@@ -61,4 +133,11 @@ class PageSectionController extends Controller
     {
         //
     }
+
+    // public function home()
+    // {
+    //     $section = $this->service->getByPage('home');
+
+    //     return view('home', compact('section'));
+    // }
 }

@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PageController;
 use App\Http\Controllers\PageSectionController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\UserController;
@@ -22,9 +23,6 @@ Route::get('/register', function () {
 })->name('register');
 
 
-
-// Route::get('/product/all', [ProductController::class, 'all'])->name('all');
-
 Route::prefix('product')->group(function() {
     Route::get('/all', [ProductController::class, 'all'])->name('allproduct');
 
@@ -38,10 +36,6 @@ Route::prefix('product')->group(function() {
 });
 
 
-// Route::get('/bloog', function () {
-//     return view('blog.list');
-// })->name('blog');
-
 Route::prefix('blog')->group(function() {
     Route::get('/list', function() {
         return view('blog.list');
@@ -54,41 +48,56 @@ Route::prefix('blog')->group(function() {
 
 Route::middleware(['auth', 'admin'])->group(function () {
 
-    // DASHBOARD (ONLY ONCE)
+    // DASHBOARD
     Route::get('/admin/dashboard', [AdminController::class, 'dashboard'])
         ->name('dashboard');
 
     // PRODUCTS
-    Route::get('/admin/products', [AdminController::class, 'index']);
+    Route::get('/admin/products', [AdminController::class, 'index'])
+        ->name('admin.products');
 
-    // CREATE FORM
     Route::get('/admin/contents/addProduct', [ProductController::class, 'create'])
         ->name('addproduct');
 
-    // STORE PRODUCT (ONLY ONE)
     Route::post('/admin/contents/addProduct', [ProductController::class, 'store'])
         ->name('addproduct.store');
 
-    // EDIT
-    Route::get('/admin/contents/{id}/edit', [AdminController::class, 'edit'])
+    Route::get('/admin/contents/{id}/edit', [ProductController::class, 'edit'])
         ->name('product.edit');
 
-    Route::put('/admin/contents/{id}/edit', [AdminController::class, 'update'])
+    Route::put('/admin/contents/{id}/edit', [ProductController::class, 'update'])
         ->name('product.update');
 
-    // DELETE
-    Route::delete('/admin/products/{product}', [ProductController::class, 'destroy'])->name('admin.products.destroy');
+    Route::delete('/admin/products/{product}', [ProductController::class, 'destroy'])
+        ->name('admin.products.destroy');
 
     // USERS
-    Route::get('/admin/users', [UserController::class, 'login']);
- 
+    Route::get('/admin/users', [UserController::class, 'index'])
+        ->name('admin.users');
+
+    // CMS
+    Route::prefix('admin/dashboard/pages')->group(function () {
+
+        Route::get('/{page}', [PageController::class, 'edit'])
+            ->where('page', '[a-zA-Z0-9_-]+')
+            ->name('admin.pages.edit');
+
+        Route::post('/{page}/{key}', [PageController::class, 'update'])
+        ->name('admin.pages.update');
+
+        // Add section
+        Route::post('/{page:slug}/sections', [PageSectionController::class, 'store'])
+        ->name('sections.store');
+        });
+
+        Route::get('/dashboard/pages/{page:slug}', [PageController::class, 'edit'])
+        ->name('admin.pages.edit');
+
 });
 
-Route::middleware(['auth'])->group(function () {
 
-    // Route::get('/cart', function() {
-    //     return view('cart.list');
-    // })->name('cart');
+
+Route::middleware(['auth'])->group(function () {
 
     Route::prefix('cart')->group(function () {
         Route::get('/', [CartController::class, 'index']);
@@ -107,10 +116,6 @@ Route::middleware(['auth'])->group(function () {
     });
 });
 
-// Route::post('/cart/add/{id}', [CartController::class, 'add'])
-//     ->name('cart.add');
-
-Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/{product}', [ProductController::class, 'show']);
 
 Route::get('/products', [ProductController::class, 'allProduct'])->name('product.allProduct');
@@ -122,10 +127,3 @@ Route::get('/product/item/{id}', [ProductController::class, 'show'])->name('prod
 Route::get('/', [ProductController::class, 'index'])->name('home');
 
 Route::resource('products', ProductController::class)->only(['index']);
-
-
-// Sections for dynamic content
-Route::get('/cms/pages/home', [PageSectionController::class, 'home']);
-Route::post('/cms/pages/home', [PageSectionController::class, 'updateHome']);
-// Route::get('/sections/{page}', [AdminController::class, 'getSections'])->name('sections.get');
-// Route::post('/sections/{page}', [AdminController::class, 'updateSections'])->name('sections.update');

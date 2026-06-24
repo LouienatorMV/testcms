@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<meta name="csrf-token" content="{{ csrf_token() }}">
 <title>CMS Dashboard</title>
 
 <script src="https://cdn.tailwindcss.com"></script>
@@ -64,7 +66,9 @@
             {{-- Sub Tabs under pages --}}
             <div id="home" class="tab-content hidden">
                 <h2 class="text-4xl font-black">Home Page</h2>
-                @include('admin.pages.home')
+                {{-- {{ dd(isset($page), $page ?? null) }} --}}
+                @include('admin.pages.home', ['page' => $page])
+                {{-- @include('admin.pages.home') --}}
             </div>
 
             <div id="about" class="tab-content hidden">

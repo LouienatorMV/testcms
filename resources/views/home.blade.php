@@ -15,9 +15,12 @@
 <span class="inline-block px-4 py-1 bg-primary-container text-on-primary-container font-label-bold text-label-bold rounded-full uppercase tracking-widest">
                         Engineered for Elite Performance
                     </span>
-<h1 class="font-display-xl text-[48px] leading-[52px] md:text-display-xl text-surface uppercase font-extrabold tracking-tighter">
-                        DOMINATE <br/> THE COURT
-                    </h1>
+                    
+                     @if(!empty($sections['hero']))
+                        <h1 class="font-display-xl text-[48px] leading-[52px] md:text-display-xl text-surface uppercase font-extrabold tracking-tighter">
+                            {{ $sections['hero']['title'] ?? '' }}
+                        </h1>
+                    @endif
 <p class="font-body-lg text-body-lg text-surface-variant max-w-lg">
                         Elevate your game with precision-crafted equipment designed for maximum power, unparalleled control, and extreme spin potential.
                     </p>

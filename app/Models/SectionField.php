@@ -8,10 +8,12 @@ class SectionField extends Model
 {
     protected $fillable = [
         'page_section_id',
+        'label',
         'field_key',
-        'type',
+        'field_type',
         'value',
         'sort_order',
+        'meta',
     ];
 
     public function section()

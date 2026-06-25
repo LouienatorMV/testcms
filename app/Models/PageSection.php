@@ -12,34 +12,28 @@ class PageSection extends Model
     protected $fillable = [
         'page_id',
         'name',
+        'section_key',
+        'sort_order',
+        'is_active',
     ];
-    // protected $fillable = [
-    //     'page_id',
-    //     'name',
-    //     'section_key',
-    //     'sort_order',
-    //     'is_active',
-    // ];
 
-    // public function page()
-    // {
-    //     return $this->belongsTo(Page::class);
-    // }
+    protected static function booted()
+    {
+        static::creating(function ($section) {
+            if (empty($section->section_key)) {
+                $section->section_key = 'section_' . Str::uuid();
+            }
+        });
+    }
 
-    // public function fields()
-    // {
-    //     return $this->hasMany(SectionField::class)
-    //         ->orderBy('sort_order');
-    // }
+    public function page()
+    {
+        return $this->belongsTo(Page::class);
+    }
 
-    // protected static function booted()
-    // {
-    //     static::creating(function ($section) {
-
-    //         if (empty($section->section_key)) {
-    //             $section->section_key = 'section_' . Str::uuid();
-    //         }
-
-    //     });
-    // }
+    public function fields()
+    {
+        return $this->hasMany(SectionField::class)
+            ->orderBy('sort_order');
+    }
 }

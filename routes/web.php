@@ -93,6 +93,15 @@ Route::middleware(['auth', 'admin'])->group(function () {
         Route::get('/dashboard/pages/{page:slug}', [PageController::class, 'edit'])
         ->name('admin.pages.edit');
 
+
+        Route::get('/{page}/edit', [PageController::class, 'edit'])
+        ->name('pages.edit');
+
+        Route::post('/{page:slug}/sections', [PageSectionController::class, 'store'])
+        ->name('sections.store');
+
+        Route::put('/{page:slug}/sections', [PageSectionController::class, 'update'])
+        ->name('sections.update');
 });
 
 

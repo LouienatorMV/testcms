@@ -60,14 +60,24 @@ class PageController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
+    // public function edit(Page $page)
+    // {
+    //     $page->load('sections.fields');
+
+    //     return view('admin.dashboard', compact('page'));
+    //     // return view('admin.dashboard', [
+    //     //     'page' => $page,
+    //     // ]);
+    // }
+
     public function edit(Page $page)
     {
-        $page->load('sections.fields');
+        $page->load([
+            'sections.fields',
+            'sections.items.fields'
+        ]);
 
-        return view('admin.dashboard', compact('page'));
-        // return view('admin.dashboard', [
-        //     'page' => $page,
-        // ]);
+        return view('admin.pages.edit', compact('page'));
     }
 
     /**

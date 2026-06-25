@@ -3,6 +3,25 @@
 @section('header')
 @endsection
 
+@php
+    $hero = null;
+
+    if (isset($page)) {
+        $hero = $page->sections->where('name', 'Hero Section')->first();
+    }
+
+    function fieldValue($section, $key)
+    {
+        if (! $section) {
+            return null;
+        }
+
+        $field = $section->fields->where('field_key', $key)->first();
+
+        return $field ? $field->value : null;
+    }
+@endphp
+
 <main class="pt-20 louie">
 <!-- Hero Section -->
 <section class="relative h-[921px] overflow-hidden flex items-center">
@@ -16,13 +35,11 @@
                         Engineered for Elite Performance
                     </span>
                     
-                     @if(!empty($sections['hero']))
                         <h1 class="font-display-xl text-[48px] leading-[52px] md:text-display-xl text-surface uppercase font-extrabold tracking-tighter">
-                            {{ $sections['hero']['title'] ?? '' }}
+                            {{ fieldValue($hero, 'heading') }}
                         </h1>
-                    @endif
 <p class="font-body-lg text-body-lg text-surface-variant max-w-lg">
-                        Elevate your game with precision-crafted equipment designed for maximum power, unparalleled control, and extreme spin potential.
+                        {{ fieldValue($hero, 'description') }}
                     </p>
 <div class="flex flex-wrap gap-4 pt-4">
 <a class="bg-primary-container text-on-surface font-headline-md text-body-md py-4 px-10 rounded-none font-bold uppercase transition-transform hover:-translate-y-1 active:scale-95" href="{{ route('allproduct') }}">

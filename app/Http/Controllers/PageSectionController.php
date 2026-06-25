@@ -115,15 +115,37 @@ class PageSectionController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Page $page, string $key)
+    public function update(Request $request, Page $page)
     {
-        // $validated = $request->validate([
-        //     'value' => 'nullable',
-        // ]);
+        $section = $page->sections()
+            ->where('name', 'Hero Section')
+            ->first();
 
-        // $this->service->saveField($page->slug, $key, $validated['value'] ?? null);
+        if (!$section) {
+            return back()->withErrors(['section' => 'Hero section not found.']);
+        }
 
-        // return back()->with('success', 'Updated successfully');
+        foreach ($request->except('_token', '_method') as $key => $value) {
+            $field = $section->fields()
+                ->where('field_key', $key)
+                ->first();
+
+            if ($field) {
+                $field->update([
+                    'value' => $value
+                ]);
+            } else {
+                $section->fields()->create([
+                    'page_section_id' => $section->id,
+                    'label'          => ucfirst(str_replace('_', ' ', $key)),
+                    'field_key'      => $key,
+                    'field_type'     => 'text',
+                    'value'          => $value,
+                ]);
+            }
+        }
+
+        return back()->with('success', 'Section updated.');
     }
 
     /**

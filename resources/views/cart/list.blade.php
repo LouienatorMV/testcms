@@ -59,19 +59,16 @@
         <span class="material-symbols-outlined text-[20px]">add</span>
         </button>
         </div>
-        
 
-        @foreach ($cartItems as $cartItem)
-            <form method="POST" action="{{ route('cart.remove', $cartItem->id) }}">
-                @csrf
-                @method('DELETE')
+        <form method="POST" action="{{ route('cart.remove', $product->id) }}">
+            @csrf
+            @method('DELETE')
 
-                <button class="flex items-center gap-1 text-secondary hover:text-error transition-colors font-label-bold text-caption uppercase">
-                    <span class="material-symbols-outlined text-[18px]">delete</span>
-                    Remove
-                </button>
-            </form>
-        @endforeach
+            <button class="flex items-center gap-1 text-secondary hover:text-error transition-colors font-label-bold text-caption uppercase">
+                <span class="material-symbols-outlined text-[18px]">delete</span>
+                Remove
+            </button>
+        </form>
         
         </div>
         </div>

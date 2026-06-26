@@ -21,7 +21,7 @@
 <span class="font-headline-md text-body-lg font-bold">TOTAL</span>
 <span class="font-headline-md text-headline-md text-on-surface">₱{{ $totalPrice }}</span>
 </div>
-<p class="text-caption text-secondary">Currency: USD</p>
+<p class="text-caption text-secondary">Currency: PHP</p>
 </div>
 <!-- Promo Code -->
 <div class="mb-8">
@@ -32,9 +32,11 @@
 </div>
 </div>
 <!-- CTA -->
-<button class="w-full bg-primary-fixed hover:bg-primary-fixed-dim text-on-primary-fixed font-headline-md text-body-lg py-4 rounded-lg uppercase tracking-wider transition-all duration-300 transform active:scale-95 shadow-lg shadow-primary-fixed/20 mb-6">
-                        PROCEED TO CHECKOUT
-                    </button>
+<button
+    {{ $cartItems->count() == 0 ? 'disabled' : '' }}
+    class="w-full bg-primary-fixed hover:bg-primary-fixed-dim text-on-primary-fixed font-headline-md text-body-lg py-4 rounded-lg uppercase tracking-wider transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed">
+    PROCEED TO CHECKOUT
+</button>
 <!-- Payment Icons -->
 <div class="flex flex-col items-center gap-4">
 <p class="font-label-bold text-caption uppercase text-secondary/60">ACCEPTED PAYMENTS</p>

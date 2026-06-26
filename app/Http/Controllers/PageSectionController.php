@@ -53,53 +53,6 @@ class PageSectionController extends Controller
         return response()->json($section);
     }
 
-    // public function store(Page $page)
-    // {
-    //      $page = Page::where('slug', $page)->firstOrFail();
-
-    //     $sectionCount = $page->sections()->count() + 1;
-
-    //     PageSection::create([
-    //         'page_id' => $page->id,
-    //         'name' => 'Section ' . $sectionCount,
-    //     ]);
-
-    //     return back()->with('success', 'Section added successfully.');
-    // }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    // public function store(Request $request)
-    // {
-    //     $request->validate([
-    //         'page_id' => 'required|exists:pages,id',
-    //         'name' => 'required|string|max:255',
-    //     ]);
-
-    //     $page = Page::findOrFail($request->page_id);
-
-    //     $section = PageSection::create([
-    //         'page_id' => $page->id,
-    //         'name' => $request->name,
-    //         'section_key' => 'section_' . Str::random(10),
-    //         'sort_order' => 0,
-    //         'is_active' => true,
-    //     ]);
-
-    //     return back()->with('success', 'Section created.');
-    // }
-
-    /**
-     * Display the specified resource.
-     */
-    // public function show($slug)
-    // {
-    //     $page->load('sections.fields');
-
-    // return view('home', compact('page'));
-    // }
-
     /**
      * Show the form for editing the specified resource.
      */
@@ -118,35 +71,48 @@ class PageSectionController extends Controller
     public function update(Request $request, Page $page)
     {
         $section = $page->sections()
-            ->where('name', 'Hero Section')
+            ->where('name', $request->section_name)
             ->first();
 
         if (!$section) {
-            return back()->withErrors(['section' => 'Hero section not found.']);
+            return back()->withErrors([
+                'section' => $request->section_name . ' not found.'
+            ]);
         }
 
-        foreach ($request->except('_token', '_method') as $key => $value) {
-            $field = $section->fields()
-                ->where('field_key', $key)
-                ->first();
+        foreach ($request->except('_token', '_method', 'section_name') as $key => $value) {
 
-            if ($field) {
-                $field->update([
-                    'value' => $value
-                ]);
-            } else {
-                $section->fields()->create([
-                    'page_section_id' => $section->id,
-                    'label'          => ucfirst(str_replace('_', ' ', $key)),
-                    'field_key'      => $key,
-                    'field_type'     => 'text',
-                    'value'          => $value,
-                ]);
+            // Handle image uploads
+            if ($request->hasFile($key)) {
+                $file = $request->file($key);
+
+                $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+
+                $file->move(public_path('images'), $filename);
+
+                $value = 'images/' . $filename;
             }
-        }
 
-        return back()->with('success', 'Section updated.');
+            // Convert array inputs (repeaters) to JSON
+            if (is_array($value)) {
+                $value = json_encode($value);
+            }
+
+            $section->fields()->updateOrCreate(
+                [
+                    'field_key' => $key,
+                ],
+                [
+                    'page_section_id' => $section->id,
+                    'label' => ucfirst(str_replace('_', ' ', $key)),
+                    'field_type' => $request->hasFile($key) ? 'image' : 'text',
+                    'value' => $value,
+            ]
+        );
     }
+
+    return back()->with('success', 'Section updated successfully.');
+}
 
     /**
      * Remove the specified resource from storage.
@@ -155,11 +121,4 @@ class PageSectionController extends Controller
     {
         //
     }
-
-    // public function home()
-    // {
-    //     $section = $this->service->getByPage('home');
-
-    //     return view('home', compact('section'));
-    // }
 }

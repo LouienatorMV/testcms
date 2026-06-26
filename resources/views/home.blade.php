@@ -5,9 +5,13 @@
 
 @php
     $hero = null;
+    $technology = null;
+    $technologyFeatures = null;
 
     if (isset($page)) {
         $hero = $page->sections->where('name', 'Hero Section')->first();
+        $technology = $page->sections->where('name', 'Technology Section')->first();
+        $technologyFeatures = $page->sections->where('name', 'Technology Features')->first();
     }
 
     function fieldValue($section, $key)
@@ -16,9 +20,23 @@
             return null;
         }
 
-        $field = $section->fields->where('field_key', $key)->first();
+        $field = $section->fields
+            ->firstWhere('field_key', $key);
 
-        return $field ? $field->value : null;
+        if (! $field) {
+            return null;
+        }
+
+        $value = $field->value;
+
+        // Try to decode JSON (for repeater fields)
+        $decoded = json_decode($value, true);
+
+        if (json_last_error() === JSON_ERROR_NONE) {
+            return $decoded;
+        }
+
+        return $value;
     }
 @endphp
 
@@ -26,13 +44,13 @@
 <!-- Hero Section -->
 <section class="relative h-[921px] overflow-hidden flex items-center">
 <div class="absolute inset-0 z-0">
-<img class="w-full h-full object-cover" data-alt="A professional pickleball player in mid-action strike on a vibrant outdoor blue court. The lighting is bright afternoon sun, creating high-contrast shadows and a high-velocity athletic atmosphere. The player wears professional athletic gear in deep navy and electric lime accents, perfectly matching the PRO-SPIN brand identity. The background is slightly blurred to keep focus on the intense movement and precision of the sport." src="https://lh3.googleusercontent.com/aida-public/AB6AXuChFxM9Zy9_wzzVRVIa1jCVS3DChs8DHYJl4wB_Tr_W_xEkOEQRN5TxiBrDaKOAoWNhLpXCNxel7lOPriUCE2YJLeF1CtSofbuPsCZXSSyhUCCPDjMMQNVDfYj5rR3-cKUdxh9F35Xo3GabP3zJ3Rw_N10cE_2V5jKcyuyITDR8oc6Qsw428ZX6ycRDyDaTIpaUutEBWm1NkkxRPW9v6WD8mvnQmesOuVk9bVpQXxPlEjowlBjoGa4wNytR6lrm3FProqlU5TqbzWo"/>
+<img class="w-full h-full object-cover" data-alt="A professional pickleball player in mid-action strike on a vibrant outdoor blue court. The lighting is bright afternoon sun, creating high-contrast shadows and a high-velocity athletic atmosphere. The player wears professional athletic gear in deep navy and electric lime accents, perfectly matching the PRO-SPIN brand identity. The background is slightly blurred to keep focus on the intense movement and precision of the sport." src="{{ asset(fieldValue($hero, 'hero_image')) }}"/>
 <div class="absolute inset-0 bg-gradient-to-r from-on-surface/80 via-on-surface/40 to-transparent"></div>
 </div>
 <div class="relative z-10 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto w-full">
 <div class="max-w-2xl space-y-6">
 <span class="inline-block px-4 py-1 bg-primary-container text-on-primary-container font-label-bold text-label-bold rounded-full uppercase tracking-widest">
-                        Engineered for Elite Performance
+                        {{ fieldValue($hero, 'badge_text') }}
                     </span>
                     
                         <h1 class="font-display-xl text-[48px] leading-[52px] md:text-display-xl text-surface uppercase font-extrabold tracking-tighter">
@@ -42,12 +60,12 @@
                         {{ fieldValue($hero, 'description') }}
                     </p>
 <div class="flex flex-wrap gap-4 pt-4">
-<a class="bg-primary-container text-on-surface font-headline-md text-body-md py-4 px-10 rounded-none font-bold uppercase transition-transform hover:-translate-y-1 active:scale-95" href="{{ route('allproduct') }}">
-                            Shop Now
+<a class="bg-primary-container text-on-surface font-headline-md text-body-md py-4 px-10 rounded-none font-bold uppercase transition-transform hover:-translate-y-1 active:scale-95" href="{{ fieldValue($hero, 'button1_link') }}">
+                            {{ fieldValue($hero, 'button1_text') }}
 </a>
-<button class="border border-surface text-surface font-headline-md text-body-md py-4 px-10 rounded-none font-bold uppercase transition-all hover:bg-surface hover:text-on-surface active:scale-95">
-                            Watch Tech Film
-                        </button>
+<a data-fancybox href="{{ fieldValue($hero, 'button2_link') }}" class="border border-surface text-surface font-headline-md text-body-md py-4 px-10 rounded-none font-bold uppercase transition-all hover:bg-surface hover:text-on-surface active:scale-95">
+                            {{ fieldValue($hero, 'button2_text') }}
+</a>
 </div>
 </div>
 </div>
@@ -57,86 +75,37 @@
 <div class="px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto">
 <div class="flex flex-col md:flex-row justify-between items-end mb-16 gap-4">
 <div class="space-y-2">
-<h2 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg uppercase text-on-surface">The Pro-Series</h2>
+<h2 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg uppercase text-on-surface">
+    {{ fieldValue($technologyFeatures, 'tf-title') }}
+    {{-- The Pro-Series --}}
+</h2>
 <div class="h-1 w-24 bg-primary-container"></div>
 </div>
-<p class="font-body-md text-secondary max-w-md">Our signature collection used by top-ranked athletes across the global circuit.</p>
+<p class="font-body-md text-secondary max-w-md">
+    {{-- Our signature collection used by top-ranked athletes across the global circuit. --}}
+    {{ fieldValue($technologyFeatures, 'tf-description') }}
+</p>
 </div>
 <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
 
         @foreach($products as $product)
-                <div class="group bg-surface-container-lowest shadow-[0_4px_20px_rgba(15,23,42,0.08)] transition-all duration-300 hover:-translate-y-2">
-                <div class="relative overflow-hidden aspect-[4/5]">
-                <img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="Close up studio shot of a premium black carbon fiber pickleball paddle with neon lime geometric patterns. The paddle rests on a clean light slate surface with soft, high-end ambient shadows. The image is crisp, showing the intricate weave of the carbon fiber texture. The overall aesthetic is professional, technical, and high-contrast Corporate Modern." src="{{ asset('images/' . $product->product_image) }}"/>
-                <span class="absolute top-4 left-4 bg-on-surface text-primary-container font-label-bold text-caption px-3 py-1 uppercase">Best Seller</span>
-                </div>
-                <div class="p-8 space-y-4">
-                <div class="flex justify-between items-start">
-                <h3 class="font-headline-md text-headline-md uppercase text-on-surface leading-tight">{{ $product->product_name }}</h3>
-                <span class="font-headline-md text-headline-md text-primary">{{ $product->price }}</span>
-                </div>
-                <p style="margin-bottom: 1.4em;" class="font-body-md text-secondary">{{ \Illuminate\Support\Str::words($product->product_description, 16) }}</p>
-                <a href="{{ route('products.show', ['id' => $product->id]) }}" class="w-full py-4 border border-on-surface font-label-bold text-label-bold uppercase hover:bg-on-surface hover:text-surface transition-colors">
-                                                View Details
-                </a>
-                </div>
-                </div>
-
-
-
+            <div class="group bg-surface-container-lowest shadow-[0_4px_20px_rgba(15,23,42,0.08)] transition-all duration-300 hover:-translate-y-2">
+            <div class="relative overflow-hidden aspect-[4/5]">
+            <img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="Close up studio shot of a premium black carbon fiber pickleball paddle with neon lime geometric patterns. The paddle rests on a clean light slate surface with soft, high-end ambient shadows. The image is crisp, showing the intricate weave of the carbon fiber texture. The overall aesthetic is professional, technical, and high-contrast Corporate Modern." src="{{ asset('images/' . $product->product_image) }}"/>
+            <span class="absolute top-4 left-4 bg-on-surface text-primary-container font-label-bold text-caption px-3 py-1 uppercase">Best Seller</span>
+            </div>
+            <div class="p-8 space-y-4">
+            <div class="flex justify-between items-start">
+            <h3 class="font-headline-md text-headline-md uppercase text-on-surface leading-tight">{{ $product->product_name }}</h3>
+            <span class="font-headline-md text-headline-md text-primary">{{ $product->price }}</span>
+            </div>
+            <p style="margin-bottom: 1.4em;" class="font-body-md text-secondary">{{ \Illuminate\Support\Str::words($product->product_description, 16) }}</p>
+            <a href="{{ route('products.show', ['id' => $product->id]) }}" class="w-full py-4 border border-on-surface font-label-bold text-label-bold uppercase hover:bg-on-surface hover:text-surface transition-colors">
+                                            View Details
+            </a>
+            </div>
+            </div>
         @endforeach
-
-                {{-- <!-- Product 1 -->
-                <div class="group bg-surface-container-lowest shadow-[0_4px_20px_rgba(15,23,42,0.08)] transition-all duration-300 hover:-translate-y-2">
-                <div class="relative overflow-hidden aspect-[4/5]">
-                <img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="Close up studio shot of a premium black carbon fiber pickleball paddle with neon lime geometric patterns. The paddle rests on a clean light slate surface with soft, high-end ambient shadows. The image is crisp, showing the intricate weave of the carbon fiber texture. The overall aesthetic is professional, technical, and high-contrast Corporate Modern." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCcF4jUe5HcX_t76Bk_b72nAllGDA4SqQ01AwYvJT4v1vFKShXUK9Lm5sLB3YlqirzDi8KvIOdj85AvTq5xhA42-yqudnWTZrGqfFYinTOBMYR-4pOV97As759db2Navmks87MKwhvJEmp8Rs5Fzd8PaYcFXaA5RVGHFI2y4ibOv8kwGbDZuisauXllSjSUHxxfeZ3pToOsCfNSlb7yFAqe9MKAThCJzbQETNy9z4P6JomeYNmWiceELnTf5sPQFvMYDaa0-6RBsT0"/>
-                <span class="absolute top-4 left-4 bg-on-surface text-primary-container font-label-bold text-caption px-3 py-1 uppercase">Best Seller</span>
-                </div>
-                <div class="p-8 space-y-4">
-                <div class="flex justify-between items-start">
-                <h3 class="font-headline-md text-headline-md uppercase text-on-surface leading-tight">Apex <br/> Carbon v3</h3>
-                <span class="font-headline-md text-headline-md text-primary">$249</span>
-                </div>
-                <p class="font-body-md text-secondary">The ultimate balance of power and touch. Featuring our signature friction-grip surface.</p>
-                <button class="w-full py-4 border border-on-surface font-label-bold text-label-bold uppercase hover:bg-on-surface hover:text-surface transition-colors">
-                                                View Details
-                                            </button>
-                </div>
-                </div>
-                <!-- Product 2 -->
-                <div class="group bg-surface-container-lowest shadow-[0_4px_20px_rgba(15,23,42,0.08)] transition-all duration-300 hover:-translate-y-2">
-                <div class="relative overflow-hidden aspect-[4/5]">
-                <img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="A premium white and navy blue pickleball paddle photographed in a minimalist studio setting. The lighting is cinematic with soft highlights reflecting off the aerodynamic edges of the racket. The background is a subtle gradient of light grays to accentuate the clean, professional design of the athletic equipment. High-end, premium feel with a focus on precision engineering." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBlhPi20Wd_TmTd2Tzm1LfCqYAuj5S5VLdYcgQIjIAKqSW_OYmCBy4EuR9lv3TTvJZQevYFD_FJ4pGBUQtJL1Y995w2BkQSnbqCUXXG5iCvZNGe06JJFqJQ9pJFbDAybcWKzDwWqAiY13dw8cMhwKXg7nWuFDxrFZviZDiPBTyq5jI1TsHDXrqM0POmVNd6mPq1nlzQrJn1i-Ohlmvcvr4SigA_fvu3w8hhcxX5Q3BczveMCKrT16YR-bgjsgcQBR6fo3-LZxLit5k"/>
-                <span class="absolute top-4 left-4 bg-primary-container text-on-surface font-label-bold text-caption px-3 py-1 uppercase">New Release</span>
-                </div>
-                <div class="p-8 space-y-4">
-                <div class="flex justify-between items-start">
-                <h3 class="font-headline-md text-headline-md uppercase text-on-surface leading-tight">Velocity <br/> Aero-S</h3>
-                <span class="font-headline-md text-headline-md text-primary">$219</span>
-                </div>
-                <p class="font-body-md text-secondary">Optimized for speed. Cut through the air with a redesigned aerodynamic frame.</p>
-                <button class="w-full py-4 border border-on-surface font-label-bold text-label-bold uppercase hover:bg-on-surface hover:text-surface transition-colors">
-                                                View Details
-                                            </button>
-                </div>
-                </div>
-                <!-- Product 3 -->
-                <div class="group bg-surface-container-lowest shadow-[0_4px_20px_rgba(15,23,42,0.08)] transition-all duration-300 hover:-translate-y-2">
-                <div class="relative overflow-hidden aspect-[4/5]">
-                <img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="Detail shot of a stealthy matte-black pickleball paddle with subtle textured finish. The lighting emphasizes the technical carbon fiber weave and the premium rubberized grip. The paddle is angled to show its slim profile against a deep navy background. The mood is aggressive, elite, and focused on high-performance athletic technology." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCHHiaZfUaZ0yuRlqYH8tr6WlrBSWsXN63NgRQmNZ8ZEqVag24mgi066VVKAHGXbiYJ9ppbGZ9tr6TimkPAYGwtat2xWT_9sHtzEGJ0JEFFSemihhw92F_VBOGY3o2rsAKWPFjj3IhcCyprvpW4kx6B6crmL7zuIqv4volDL_EFxPFUlrS_k5Ua6-mdrHXfNiPBR4Tz1zbK9veVhPkThKfyQFOyDvvSQPZ_uu8wB0PxZ-iXMr9SF3MJWuRfDoMJzIB75RPs4iv0pNk"/>
-                <span class="absolute top-4 left-4 bg-on-tertiary-container text-surface font-label-bold text-caption px-3 py-1 uppercase">Tour Edition</span>
-                </div>
-                <div class="p-8 space-y-4">
-                <div class="flex justify-between items-start">
-                <h3 class="font-headline-md text-headline-md uppercase text-on-surface leading-tight">Stealth <br/> Core X</h3>
-                <span class="font-headline-md text-headline-md text-primary">$279</span>
-                </div>
-                <p class="font-body-md text-secondary">Maximum vibration dampening for players who demand the most consistent sweet spot.</p>
-                <button class="w-full py-4 border border-on-surface font-label-bold text-label-bold uppercase hover:bg-on-surface hover:text-surface transition-colors">
-                                                View Details
-                                            </button>
-                </div>
-                </div> --}}
 </div>
 </div>
 </section>
@@ -148,8 +117,11 @@
 <div class="px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto grid grid-cols-1 lg:grid-cols-2 gap-24 items-center">
 <div class="space-y-12">
 <div class="space-y-4">
-<h2 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg uppercase leading-none">The Science of <br/><span class="text-primary-container">Superiority</span></h2>
-<p class="font-body-lg text-body-lg text-tertiary-fixed-dim max-w-lg">We don't just make paddles; we engineer unfair advantages. Our patented tech stack redefines the physics of the court.</p>
+<h2 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg uppercase leading-none">
+    {{ fieldValue($technology, 'technology_heading') }}
+{{-- The Science of <br/><span class="text-primary-container">Superiority</span> --}}
+</h2>
+<p class="font-body-lg text-body-lg text-tertiary-fixed-dim max-w-lg">{{ fieldValue($technology, 'technology_description') }}</p>
 </div>
 <div class="grid grid-cols-1 gap-10">
 <div class="flex gap-6">
@@ -177,7 +149,7 @@
 </div>
 <div class="relative">
 <div class="aspect-square bg-surface-container-highest/5 rounded-full absolute -inset-10 animate-pulse"></div>
-<img class="relative z-10 w-full h-auto grayscale hover:grayscale-0 transition-all duration-700 shadow-2xl" data-alt="A highly detailed cross-section render of a pickleball racket showing the internal carbon fiber honeycomb structure. The lighting is technical and scientific with neon blue and lime green highlights tracing the structural lines. The aesthetic is futuristic and high-tech, emphasizing the precision engineering and advanced materials used in PRO-SPIN products. Minimalist dark background to make the core technology pop." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBJCnP7NjDsHpjrEclp4xcYom4m1AxTmgcYRdURgjvIWtcH4BZkaJfEiE1_HDDq13N3JTJDgIzyUty1UiP5qkgVJFqdG-tC1DWBc3E_qPn1f3rFcGUmXrlfd3-vMgCT1893K-a9e1XHjSSZMlVTdy24vnpeEot9JTIm67pbYJDNbJdJhKfOCsw2Bu9ITUIcf3QXaIbenaw0U4zelZzf1SSbF0HtZ698khmx_NkZKgj8JbETn2Df_wQ2hldmFL2MXAsjqCVzjKis-Yk"/>
+<img class="relative z-10 w-full h-auto grayscale hover:grayscale-0 transition-all duration-700 shadow-2xl" data-alt="A highly detailed cross-section render of a pickleball racket showing the internal carbon fiber honeycomb structure. The lighting is technical and scientific with neon blue and lime green highlights tracing the structural lines. The aesthetic is futuristic and high-tech, emphasizing the precision engineering and advanced materials used in PRO-SPIN products. Minimalist dark background to make the core technology pop." src="{{ asset(fieldValue($technology, 'technology_image')) }}"/>
 </div>
 </div>
 </section>

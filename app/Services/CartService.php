@@ -14,13 +14,13 @@ class CartService
         //
     }
     
-    public function add(Product $product): void
+    public function add(Product $product, $quantity = 1): void
     {
         $cart = session()->get('cart', []);
 
         if (isset($cart[$product->id])) {
 
-            $cart[$product->id]['quantity']++;
+            $cart[$product->id]['quantity'] += $quantity;
 
         } else {
 
@@ -29,7 +29,7 @@ class CartService
                 'name' => $product->product_name,
                 'price' => $product->price,
                 'image' => $product->product_image,
-                'quantity' => 1,
+                'quantity' => $quantity,
             ];
         }
 

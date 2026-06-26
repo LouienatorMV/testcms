@@ -56,15 +56,16 @@
 <div class="flex flex-col gap-3">
 <h3 class="font-label-bold text-label-bold text-on-surface uppercase tracking-wider">Quantity</h3>
 <div class="flex items-center border border-secondary/30 rounded-lg overflow-hidden h-14">
-<button class="px-4 hover:bg-surface-container transition-colors material-symbols-outlined text-secondary" onclick="decrementQty()">remove</button>
-<input class="w-12 text-center border-none focus:ring-0 font-bold bg-transparent" id="quantity" min="1" type="number" value="1"/>
-<button class="px-4 hover:bg-surface-container transition-colors material-symbols-outlined text-secondary" onclick="incrementQty()">add</button>
+<button type="button" class="px-4 hover:bg-surface-container transition-colors material-symbols-outlined text-secondary" onclick="decrementQty()">remove</button>
+<input class="w-12 text-center border-none focus:ring-0 font-bold bg-transparent" id="quantity" min="1" type="number" value="1" onchange="syncQuantity()"/>
+<button type="button" class="px-4 hover:bg-surface-container transition-colors material-symbols-outlined text-secondary" onclick="incrementQty()">add</button>
 </div>
 </div>
 
 
-            <form action="{{ route('cart.add', $products->id) }}" method="POST">
+            <form action="{{ route('cart.add', $products->id) }}" method="POST" onsubmit="syncQuantity()">
                 @csrf
+                <input type="hidden" name="quantity" id="quantity-input" value="1"/>
                 <button type="submit" class="flex-grow h-14 bg-primary-fixed text-on-primary-fixed font-headline-md text-body-lg font-bold uppercase transition-all hover:-translate-y-1 hover:shadow-lg active:scale-95 flex items-center justify-center gap-3">
 <span class="material-symbols-outlined">shopping_bag</span>
                             Add to Cart
@@ -233,9 +234,16 @@
 </footer>
 <!-- FAB (Suppressed for detail page logic) -->
 <script>
+        function syncQuantity() {
+            const input = document.getElementById('quantity');
+            const hiddenInput = document.getElementById('quantity-input');
+            hiddenInput.value = input.value;
+        }
+
         function incrementQty() {
             const input = document.getElementById('quantity');
             input.value = parseInt(input.value) + 1;
+            syncQuantity();
         }
 
         function decrementQty() {
@@ -243,6 +251,7 @@
             if (parseInt(input.value) > 1) {
                 input.value = parseInt(input.value) - 1;
             }
+            syncQuantity();
         }
 
         // Thumbnail Swap Interaction

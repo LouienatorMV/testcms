@@ -47,7 +47,21 @@
 </div>
 </div>
 </footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1/dist/fancybox/fancybox.umd.js"></script>
+
 <script>
+        Fancybox.bind("[data-fancybox]", {
+            Toolbar: {
+                display: {
+                    left: [],
+                    middle: [],
+                    right: ["close"],
+                },
+            },
+        });
+
+
         // Micro-interactions and atmospheric effects
         document.addEventListener('DOMContentLoaded', () => {
             const observerOptions = {
@@ -79,5 +93,7 @@
             });
         });
     </script>
+
+    
 </body></html>
 

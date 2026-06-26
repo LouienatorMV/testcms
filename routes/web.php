@@ -14,6 +14,10 @@ Route::get('product', function () {
     return view('product.product');
 });
 
+Route::get('/login', function () {
+    return view('user.login');
+})->name('login');
+
 Route::post('/login', [UserController::class, 'login']);
 Route::post('/logout', [UserController::class, 'logout']);
 
@@ -25,10 +29,6 @@ Route::get('/register', function () {
 
 Route::prefix('product')->group(function() {
     Route::get('/all', [ProductController::class, 'all'])->name('allproduct');
-
-    // Route::get('/cart', function() {
-    //     return view('cart.list');
-    // })->name('cart');
 
     Route::get('/item', function() {
         return view('product.item');

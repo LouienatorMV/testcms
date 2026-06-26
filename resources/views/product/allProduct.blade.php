@@ -74,7 +74,7 @@
 
     @foreach ($products as $product)
 
-        <div class="product-card group relative bg-surface-container-lowest transition-all duration-500 hover:-translate-y-2">
+        <a href="{{ route('products.show', ['id' => $product->id]) }}" class="product-card group relative bg-surface-container-lowest transition-all duration-500 hover:-translate-y-2">
             <div class="relative overflow-hidden aspect-[4/5] bg-surface-container-low p-8 flex items-center justify-center">
             <img alt="{{ $product->product_name }}" class="w-full h-full object-contain mix-blend-multiply group-hover:scale-110 transition-transform duration-700" data-alt="A professional-grade elongated pickleball racket featuring a sophisticated matte black finish with vibrant yellow highlights. The product is shot from a low angle on a minimalist high-key white background to emphasize its powerful aerodynamic shape. The lighting creates soft, navy-tinted ambient shadows, suggesting elite status and precision engineering." src="{{ asset('images/' . $product->product_image) }}" />
             <button class="quick-add absolute bottom-0 left-0 w-full py-5 bg-primary text-on-surface font-headline-md text-sm tracking-widest uppercase opacity-0 translate-y-4 transition-all duration-300 z-10">
@@ -94,7 +94,7 @@
             <p class="text-secondary font-body-md text-sm mb-4">High Power Core</p>
             <span class="font-headline-md text-xl">₱{{ $product->price }}</span>
             </div>
-            </div>
+        </a>
 
     @endforeach
 

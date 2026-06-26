@@ -32,7 +32,9 @@ class AdminController extends Controller
         $page = Page::with('sections.fields')
             ->where('slug', 'home')
             ->firstOrFail();
-        return view('admin.dashboard', ['homePage' => $page], compact('productCount', 'products', 'totalPrice', 'users', 'page'));
+
+        return view('admin.dashboard', compact('productCount', 'products', 'totalPrice', 'users', 'page'));
+        // return view('admin.dashboard', ['homePage' => $page], compact('productCount', 'products', 'totalPrice', 'users', 'page'));
     }
 
     /**

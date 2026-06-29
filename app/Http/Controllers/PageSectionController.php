@@ -60,7 +60,7 @@ class PageSectionController extends Controller
     {
         $page = Page::where('slug', $page)
             ->with('sections.fields')
-            ->firstOrFail();
+            ->first();
 
         return view('admin.pages.edit', compact('page'));
     }

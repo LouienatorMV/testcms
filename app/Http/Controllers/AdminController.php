@@ -31,7 +31,7 @@ class AdminController extends Controller
         $users = User::where('role', 'user')->get();
         $page = Page::with('sections.fields')
             ->where('slug', 'home')
-            ->firstOrFail();
+            ->first();
 
         return view('admin.dashboard', compact('productCount', 'products', 'totalPrice', 'users', 'page'));
         // return view('admin.dashboard', ['homePage' => $page], compact('productCount', 'products', 'totalPrice', 'users', 'page'));

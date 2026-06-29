@@ -12,7 +12,7 @@ class PageController extends Controller
     {
         $page = Page::with('sections.fields')
             ->where('slug', 'home')
-            ->firstOrFail();
+            ->first();
 
         return view('admin.pages.home', compact('page'));
     }
@@ -52,7 +52,7 @@ class PageController extends Controller
     {
         $page = Page::with('sections.fields')
         ->where('slug', $slug)
-        ->firstOrFail();
+        ->first();
 
     return view('home', compact('page'));
     }

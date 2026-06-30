@@ -8,10 +8,12 @@
     $technology = null;
     $technologyFeatures = null;
 
-    if (isset($page)) {
-        $hero = $page->sections->where('name', 'Hero Section')->first();
-        $technology = $page->sections->where('name', 'Technology Section')->first();
-        $technologyFeatures = $page->sections->where('name', 'Technology Features')->first();
+    $pageSections = $page?->sections ?? collect();
+
+    if ($pageSections->isNotEmpty()) {
+        $hero = $pageSections->firstWhere('name', 'Hero Section');
+        $technology = $pageSections->firstWhere('name', 'Technology Section');
+        $technologyFeatures = $pageSections->firstWhere('name', 'Technology Features');
     }
 
     function fieldValue($section, $key)
@@ -20,8 +22,7 @@
             return null;
         }
 
-        $field = $section->fields
-            ->firstWhere('field_key', $key);
+        $field = $section?->fields?->firstWhere('field_key', $key);
 
         if (! $field) {
             return null;

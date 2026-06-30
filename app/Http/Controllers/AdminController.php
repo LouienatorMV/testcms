@@ -70,7 +70,7 @@ class AdminController extends Controller
         return view('admin.contents.editProduct', compact('product'));
     }
 
-    /**
+    /**sv
      * Update the specified resource in storage.
      */
     public function update(Request $request, $id)

@@ -56,4 +56,41 @@ class ProductService
         // delete database record
         $product->delete();
     }
+
+    public function updateProduct(Request $request, $id)
+    {
+        $product = Product::findOrFail($id);
+
+        // Keep the current image by default
+        $filename = $product->product_image;
+
+        // Upload a new image if provided
+        if ($request->hasFile('product_image')) {
+
+            // Delete the old image
+            if ($filename) {
+                $oldImage = public_path('images/' . $filename);
+
+                if (File::exists($oldImage)) {
+                    File::delete($oldImage);
+                }
+            }
+
+            $file = $request->file('product_image');
+            $filename = Str::random(4) . '_' . $file->getClientOriginalName();
+            $file->move(public_path('images'), $filename);
+        }
+
+        $product->update([
+            'product_image' => $filename,
+            'product_name' => $request->product_name,
+            'product_description' => $request->product_description,
+            'price' => $request->price,
+            'product_performance' => $request->product_performance,
+            'product_control' => $request->product_control,
+            'product_spin' => $request->product_spin,
+        ]);
+
+        return $product;
+    }
 }

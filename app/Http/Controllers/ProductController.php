@@ -72,6 +72,8 @@ class ProductController extends Controller
     public function edit($id)
     {
         //
+        $product = Product::findOrFail($id);
+        return view('admin.contents.editProduct', compact('product'));
     }
 
     /**
@@ -79,7 +81,12 @@ class ProductController extends Controller
      */
     public function update(Request $request, $id)
     {
-       
+        $this->productService->updateProduct($request, $id);
+
+        return redirect()
+            ->route('dashboard')
+            ->with('success', 'Product updated successfully!');
+
     }
 
     /**

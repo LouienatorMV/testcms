@@ -129,7 +129,11 @@
 <div class="hidden lg:block relative">
 <input class="bg-surface-container-lowest border-outline-variant rounded-full px-4 py-1 text-caption focus:ring-primary focus:border-primary" placeholder="Search" type="text"/>
 </div>
+@auth
 <a class="material-symbols-outlined text-on-surface hover:text-primary transition-colors active:scale-95 duration-150" data-icon="shopping_cart" href="{{ route('cart') }}">shopping_cart</a>
+@else
+<a class="disabled disabled:bg-gray-400 disabled:cursor-not-allowed disabled:opacity-50 material-symbols-outlined text-on-surface hover:text-primary transition-colors active:scale-95 duration-150" data-icon="shopping_cart" href="{{ route('cart') }}" style="color: rgba( 0, 0, 0, 0.4 ); pointer-events: none">shopping_cart</a>
+@endauth
 <a class="material-symbols-outlined text-on-surface hover:text-primary transition-colors active:scale-95 duration-150" data-icon="person" href="{{ route('register') }}">person</a>
 <button class="md:hidden material-symbols-outlined" data-icon="menu">menu</button>
 </div>

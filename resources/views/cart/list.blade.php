@@ -51,12 +51,12 @@
         </ul>
         <div class="flex flex-wrap justify-center md:justify-start items-center gap-4">
         <div class="flex items-center border border-outline/20 rounded-lg bg-surface">
-        <button class="quantity-btn p-2 hover:bg-primary-container transition-colors rounded-l-lg">
+        <button class="quantity-btn p-2 hover:bg-primary-container transition-colors rounded-l-lg" data-action="decrease" data-product-id="{{ $product->id }}">
         <span class="material-symbols-outlined text-[20px]">remove</span>
         </button>
-        <span class="px-6 font-bold text-on-surface">1</span>
-        <button class="quantity-btn p-2 hover:bg-primary-container transition-colors rounded-r-lg">
-        <span class="material-symbols-outlined text-[20px]">add</span>
+        <span class="px-6 font-bold text-on-surface quantity-display" data-quantity="{{ $product->quantity }}">{{ $product->quantity }}</span>
+        <button class="quantity-btn p-2 hover:bg-primary-container transition-colors rounded-r-lg" data-action="increase" data-product-id="{{ $product->id }}">
+            <span class="material-symbols-outlined text-[20px]">add</span>
         </button>
         </div>
 
@@ -151,17 +151,56 @@
 </div>
 </footer>
 <script>
-        // Micro-interactions for quantity buttons
-        document.querySelectorAll('.quantity-btn').forEach(btn => {
-            btn.addEventListener('click', function() {
-                const span = this.parentElement.querySelector('span');
-                let count = parseInt(span.innerText);
-                if (this.querySelector('.material-symbols-outlined').innerText === 'add') {
-                    span.innerText = count + 1;
-                } else if (count > 1) {
-                    span.innerText = count - 1;
+    // Quantity button interactions
+    document.querySelectorAll('.quantity-btn').forEach(btn => {
+        btn.addEventListener('click', async function(e) {
+            e.preventDefault();
+            
+            const productId = this.dataset.productId;
+            const action = this.dataset.action;
+            const quantityDisplay = this.closest('.flex').querySelector('.quantity-display');
+            let currentQuantity = parseInt(quantityDisplay.innerText);
+            let newQuantity = currentQuantity;
+            
+            if (action === 'increase') {
+                newQuantity = currentQuantity + 1;
+            } else if (action === 'decrease' && currentQuantity > 1) {
+                newQuantity = currentQuantity - 1;
+            } else if (action === 'decrease' && currentQuantity === 1) {
+                return; // Don't allow quantity below 1
+            }
+            
+            // Update UI optimistically
+            quantityDisplay.innerText = newQuantity;
+            quantityDisplay.dataset.quantity = newQuantity;
+            
+            // Send update to server
+            try {
+                const response = await fetch('{{ route("cart.update") }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({
+                        product_id: productId,
+                        quantity: newQuantity
+                    })
+                });
+                
+                if (!response.ok) {
+                    // Revert on error
+                    quantityDisplay.innerText = currentQuantity;
+                    quantityDisplay.dataset.quantity = currentQuantity;
+                    console.error('Failed to update quantity');
                 }
-            });
+            } catch (error) {
+                console.error('Error updating quantity:', error);
+                // Revert on error
+                quantityDisplay.innerText = currentQuantity;
+                quantityDisplay.dataset.quantity = currentQuantity;
+            }
         });
-    </script>
+    });
+</script>
 </body></html>

@@ -6,6 +6,28 @@
     <title>Auth</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        .user-links {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .user-links a,
+        .user-links form button {
+            text-decoration: none;
+            color: #333;
+            transition: 0.14s ease-in-out;
+            font-weight: 600;
+        }
+
+        .user-links a:hover,
+        .user-links form button:hover {
+            text-decoration: none;
+            color: #1D4ED8; /* Tailwind's blue-500 */
+        }
+    </style>
 </head>
 
 <body class="bg-gray-100 flex items-center justify-center min-h-screen">
@@ -15,10 +37,20 @@
     @auth
         Hello {{ auth()->user()->name }}!
         <br>
-        <form action="/logout" method="POST">
-            @csrf
-            <button>Logout</button>
-        </form>
+        <div class="user-links">        
+            <a href="/" class="text-blue-500">Home</a>
+            <a href="{{ route('allproduct') }}" class="text-blue-500">Shop</a>
+            
+            @if(auth()->user()?->is_admin)
+                <a href="{{ route('admin.dashboard') }}" class="text-blue-500 hover:underline">Dashboard</a>
+            @endif
+            <div class="">
+                <form action="/logout" method="POST">
+                    @csrf
+                    <button>Logout</button>
+                </form>
+            </div>
+        </div>
     @else
         
         {{-- Tabs --}}

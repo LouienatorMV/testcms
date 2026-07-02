@@ -5,7 +5,7 @@
 <div class="space-y-4 mb-6">
 <div class="flex justify-between items-center text-secondary font-body-md">
 <span>Subtotal ({{ $productCount }} items)</span>
-<span class="text-on-surface font-medium">₱{{ $totalPrice }}</span>
+<span class="text-on-surface font-medium">₱{{ $subtotal }}</span>
 </div>
 <div class="flex justify-between items-center text-secondary font-body-md">
 <span>Shipping</span>
@@ -13,7 +13,7 @@
 </div>
 <div class="flex justify-between items-center text-secondary font-body-md">
 <span>Estimated Taxes</span>
-<span class="text-on-surface font-medium">0</span>
+<span class="text-on-surface font-medium">₱{{ $tax }}</span>
 </div>
 </div>
 <div class="border-t border-outline/10 pt-4 mb-8">
@@ -32,11 +32,11 @@
 </div>
 </div>
 <!-- CTA -->
-<button
-    {{ $cartItems->count() == 0 ? 'disabled' : '' }}
+<a href="{{ route('checkout') }}"
+    {{ $productCount == 0 ? 'disabled' : '' }}
     class="w-full bg-primary-fixed hover:bg-primary-fixed-dim text-on-primary-fixed font-headline-md text-body-lg py-4 rounded-lg uppercase tracking-wider transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed">
     PROCEED TO CHECKOUT
-</button>
+</a>
 <!-- Payment Icons -->
 <div class="flex flex-col items-center gap-4">
 <p class="font-label-bold text-caption uppercase text-secondary/60">ACCEPTED PAYMENTS</p>

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PageSectionController;
@@ -109,20 +110,25 @@ Route::middleware(['auth', 'admin'])->group(function () {
 Route::middleware(['auth'])->group(function () {
 
     Route::prefix('cart')->group(function () {
-        Route::get('/', [CartController::class, 'index']);
-        Route::get('/cart', [CartController::class, 'list'])->name('cart');
+        Route::get('/', [CartController::class, 'list'])->name('cart');
         Route::post('/cart/add/{product}', [CartController::class, 'add'])->name('cart.add');
-        Route::post('/update', [CartController::class, 'update']);
+        Route::post('/update', [CartController::class, 'update'])->name('cart.update');
         Route::delete('/{id}', [CartController::class, 'remove'])->name('cart.remove');
-        // Route::delete('/remove/{id}', [CartController::class, 'remove']);
-        Route::post('/update', [CartController::class, 'update']);
+    });
+
+    Route::prefix('checkout')->group(function () {
+        Route::get('/', [CheckoutController::class, 'checkout'])->name('checkout');
     });
 
     Route::prefix('orders')->group(function () {
-        Route::post('/checkout', [OrderController::class, 'checkout']);
+        Route::post('/', [OrderController::class, 'store'])->name('orders.store');
         Route::get('/', [OrderController::class, 'index']);
-        Route::get('/{id}', [OrderController::class, 'show']);
+        Route::get('/{order}', [OrderController::class, 'show'])->name('orders.show');
     });
+
+    // Route::prefix('checkout')->group(function () {
+    //     Route::get('/', [CartController::class, 'index']);
+    // });
 });
 
 Route::get('/products/{product}', [ProductController::class, 'show']);

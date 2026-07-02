@@ -15,4 +15,9 @@ class Product extends Model
         'product_control',
         'product_spin'
     ];
+
+    public function cartItems()
+    {
+        return $this->hasMany(CartItem::class);
+    }
 }

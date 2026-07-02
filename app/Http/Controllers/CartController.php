@@ -20,33 +20,64 @@ class CartController extends Controller
     }
 
     public function list() {
-         $cart = session()->get('cart', []);
+        $sessionCart = session()->get('cart', []);
 
-        $products = Product::whereIn('id', array_keys($cart))->get();
+        if (!empty($sessionCart)) {
+            $products = collect($sessionCart)->map(function ($item, $productId) {
+                return (object)[
+                    'id' => $productId,
+                    'product_id' => $item['id'] ?? $productId,
+                    'product_name' => $item['name'] ?? $item['product_name'] ?? '',
+                    'product_image' => $item['image'] ?? $item['product_image'] ?? 'default.jpg',
+                    'price' => $item['price'] ?? 0,
+                    'quantity' => $item['quantity'] ?? 1,
+                    'product_performance' => $item['product_performance'] ?? null,
+                    'product_control' => $item['product_control'] ?? null,
+                    'product_spin' => $item['product_spin'] ?? null,
+                ];
+            });
+        } else {
+            $cartItems = CartItem::with('product')
+                ->where('user_id', auth()->id())
+                ->get();
+
+            $products = $cartItems->map(function($item) {
+                return (object)[
+                    'id' => $item->id,
+                    'product_id' => $item->product->id,
+                    'product_name' => $item->product->product_name,
+                    'product_image' => $item->product->product_image ?? 'default.jpg',
+                    'price' => $item->product->price,
+                    'quantity' => $item->quantity,
+                    'product_performance' => $item->product->product_performance ?? null,
+                    'product_control' => $item->product->product_control ?? null,
+                    'product_spin' => $item->product->product_spin ?? null,
+                ];
+            });
+        }
+
         $productCount = $products->count();
-        $totalPrice = $products->sum('price');
-
-        $cartItems = $products->map(function($product) {
-            return (object)[
-                'id' => $product->id,
-                'product_id' => $product->id
-            ];
+        $totalPrice = $products->sum(function($item) {
+            return $item->price * $item->quantity;
         });
+        $tax = $totalPrice * 0.12;
+        $subtotal = $totalPrice - $tax;
 
         return view('cart.list', compact(
             'products',
             'totalPrice',
             'productCount',
-            'cartItems'
+            'tax',
+            'subtotal'
         ));
     }
 
     public function index()
-{
-    $cartItems = CartItem::all();
+    {
+        $cartItems = CartItem::all();
 
-    return view('cart.list', compact('cartItems'));
-}
+        return view('cart.list', compact('cartItems'));
+    }
 
    public function remove($id)
     {
@@ -70,4 +101,39 @@ class CartController extends Controller
         $cartItem->delete();
         return back()->with('success', 'Item removed from cart.');
     }
+
+    public function update(Request $request)
+    {
+        $validated = $request->validate([
+            'product_id' => 'required|integer|exists:products,id',
+            'quantity' => 'required|integer|min:1'
+        ]);
+
+        $cart = session()->get('cart', []);
+
+        if (isset($cart[$validated['product_id']])) {
+            $cart[$validated['product_id']]['quantity'] = $validated['quantity'];
+            session()->put('cart', $cart);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Cart updated',
+                'quantity' => $validated['quantity']
+            ]);
+        }
+
+        // Fallback to database-based cart
+        $cartItem = CartItem::where('product_id', $validated['product_id'])
+            ->where('user_id', auth()->id())
+            ->firstOrFail();
+
+        $cartItem->update(['quantity' => $validated['quantity']]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Cart updated',
+            'quantity' => $validated['quantity']
+        ]);
+    }
+
 }

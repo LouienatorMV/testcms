@@ -4,7 +4,7 @@
 @endsection
 
 <main class="px-margin-desktop max-w-container-max mx-auto mb-24">
-<div class="flex flex-col md:grid md:grid-cols-12 gap-gutter">
+<div class="flex flex-col md:grid md:grid-cols-12 gap-gutter" style="margin-top: 6em;">
 <!-- Sidebar Filters -->
 <aside class="md:col-span-3 space-y-10">
 <div class="sticky top-28">

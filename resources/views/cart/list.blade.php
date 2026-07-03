@@ -21,13 +21,14 @@
 <span class="font-label-bold text-label-bold uppercase text-on-surface">Your Shopping Cart</span>
 </nav>
 <h1 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg mb-12 tracking-tight">CART SUMMARY</h1>
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter" style="margin-top: 6em">
 <!-- Cart Items List -->
 <div class="lg:col-span-8 space-y-gutter">
 
-    @foreach ($products as $product)
-        
-        <div class="cart-item-hover flex flex-col md:flex-row bg-surface-container-lowest p-6 rounded-xl shadow-[0_4px_20px_rgba(15,23,42,0.08)] transition-all duration-300 items-center gap-6 border border-outline/5">
+    @if ($products->count() > 0)
+        @foreach ($products as $product)
+            
+            <div class="cart-item-hover flex flex-col md:flex-row bg-surface-container-lowest p-6 rounded-xl shadow-[0_4px_20px_rgba(15,23,42,0.08)] transition-all duration-300 items-center gap-6 border border-outline/5">
         <div class="w-full md:w-32 h-32 bg-surface-container-low rounded-lg overflow-hidden flex-shrink-0">
         <img alt="{{ $product->product_name }}" class="w-full h-full object-cover" data-alt="A professional carbon fiber pickleball paddle with a sleek matte finish, featuring bold Electric Lime accents on the rim. The lighting is crisp and studio-quality, emphasizing the high-tech texture of the paddle surface against a clean, minimalist slate background. The image exudes high-performance athletic energy." src="{{ asset( 'images/' . $product->product_image ) }}"/>
         </div>
@@ -51,12 +52,12 @@
         </ul>
         <div class="flex flex-wrap justify-center md:justify-start items-center gap-4">
         <div class="flex items-center border border-outline/20 rounded-lg bg-surface">
-        <button class="quantity-btn p-2 hover:bg-primary-container transition-colors rounded-l-lg" data-action="decrease" data-product-id="{{ $product->id }}">
-        <span class="material-symbols-outlined text-[20px]">remove</span>
+        <button type="button" class="quantity-btn p-2 hover:bg-primary-container transition-colors rounded-l-lg flex items-center justify-center" data-action="decrease" data-cart-item-id="{{ $product->id }}" data-product-id="{{ $product->product_id }}">
+        <span class="material-symbols-outlined text-[20px] leading-none">remove</span>
         </button>
-        <span class="px-6 font-bold text-on-surface quantity-display" data-quantity="{{ $product->quantity }}">{{ $product->quantity }}</span>
-        <button class="quantity-btn p-2 hover:bg-primary-container transition-colors rounded-r-lg" data-action="increase" data-product-id="{{ $product->id }}">
-            <span class="material-symbols-outlined text-[20px]">add</span>
+        <input type="text" class="px-6 font-bold text-on-surface quantity-display text-center flex-1" data-quantity="{{ $product->quantity }}" value="{{ $product->quantity }}">
+        <button type="button" class="quantity-btn p-2 hover:bg-primary-container transition-colors rounded-r-lg flex items-center justify-center" data-action="increase" data-cart-item-id="{{ $product->id }}" data-product-id="{{ $product->product_id }}">
+            <span class="material-symbols-outlined text-[20px] leading-none">add</span>
         </button>
         </div>
 
@@ -64,7 +65,7 @@
             @csrf
             @method('DELETE')
 
-            <button class="flex items-center gap-1 text-secondary hover:text-error transition-colors font-label-bold text-caption uppercase">
+            <button type="button" class="flex items-center gap-1 text-secondary hover:text-error transition-colors font-label-bold text-caption uppercase" onclick="this.closest('form').submit();">
                 <span class="material-symbols-outlined text-[18px]">delete</span>
                 Remove
             </button>
@@ -74,7 +75,15 @@
         </div>
         </div>
 
-    @endforeach
+        @endforeach
+    @else
+        <div class="text-center py-12">
+            <span class="material-symbols-outlined text-6xl text-secondary mb-4">shopping_cart</span>
+            <h3 class="font-headline-md text-headline-md-mobile md:text-headline-md mb-4">Your cart is empty</h3>
+            <p class="text-secondary font-body-md mb-8">Add some products to get started!</p>
+            <a href="/" class="bg-primary text-on-primary px-8 py-3 rounded-lg font-label-bold uppercase inline-block hover:bg-primary/90 transition-colors">Continue Shopping</a>
+        </div>
+    @endif
 
 @include('cart.trustBadge')
 @include('cart.cartSideBar')
@@ -151,15 +160,40 @@
 </div>
 </footer>
 <script>
+    console.log('Cart script loaded');
+    
     // Quantity button interactions
-    document.querySelectorAll('.quantity-btn').forEach(btn => {
+    const buttons = document.querySelectorAll('.quantity-btn');
+    console.log('Found quantity buttons:', buttons.length);
+    
+    buttons.forEach((btn, index) => {
+        console.log('Attaching click handler to button', index);
+        
         btn.addEventListener('click', async function(e) {
             e.preventDefault();
+            e.stopPropagation();
             
-            const productId = this.dataset.productId;
+            console.log('Button clicked:', this.dataset.action);
+            
+            const cartItemId = this.dataset.cartItemId;
             const action = this.dataset.action;
-            const quantityDisplay = this.closest('.flex').querySelector('.quantity-display');
-            let currentQuantity = parseInt(quantityDisplay.innerText);
+            const flexContainer = this.closest('.flex');
+            
+            if (!flexContainer) {
+                console.error('Could not find flex container');
+                return;
+            }
+            
+            const quantityInput = flexContainer.querySelector('.quantity-display');
+            
+            if (!quantityInput) {
+                console.error('Could not find quantity input');
+                return;
+            }
+            
+            let currentQuantity = parseInt(quantityInput.value);
+            console.log('Current quantity:', currentQuantity);
+            
             let newQuantity = currentQuantity;
             
             if (action === 'increase') {
@@ -167,40 +201,92 @@
             } else if (action === 'decrease' && currentQuantity > 1) {
                 newQuantity = currentQuantity - 1;
             } else if (action === 'decrease' && currentQuantity === 1) {
-                return; // Don't allow quantity below 1
+                console.log('Cannot decrease below 1');
+                return;
             }
             
+            console.log('New quantity:', newQuantity, 'Cart Item ID:', cartItemId);
+            
             // Update UI optimistically
-            quantityDisplay.innerText = newQuantity;
-            quantityDisplay.dataset.quantity = newQuantity;
+            quantityInput.value = newQuantity;
             
             // Send update to server
             try {
+                const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '{{ csrf_token() }}';
                 const response = await fetch('{{ route("cart.update") }}', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '{{ csrf_token() }}'
+                        'X-CSRF-TOKEN': csrfToken
                     },
                     body: JSON.stringify({
-                        product_id: productId,
+                        product_id: cartItemId,
                         quantity: newQuantity
                     })
                 });
                 
+                const data = await response.json();
+                console.log('Response:', data);
+                
                 if (!response.ok) {
-                    // Revert on error
-                    quantityDisplay.innerText = currentQuantity;
-                    quantityDisplay.dataset.quantity = currentQuantity;
-                    console.error('Failed to update quantity');
+                    console.error('Failed to update quantity:', data);
+                    quantityInput.value = currentQuantity;
                 }
             } catch (error) {
                 console.error('Error updating quantity:', error);
-                // Revert on error
-                quantityDisplay.innerText = currentQuantity;
-                quantityDisplay.dataset.quantity = currentQuantity;
+                quantityInput.value = currentQuantity;
             }
         });
     });
+
+    // Handle direct input changes
+    document.querySelectorAll('.quantity-display').forEach((input, index) => {
+        console.log('Attaching change handler to input', index);
+        
+        input.addEventListener('change', async function(e) {
+            console.log('Input changed:', this.value);
+            
+            let newQuantity = parseInt(this.value);
+            
+            if (isNaN(newQuantity) || newQuantity < 1) {
+                this.value = 1;
+                newQuantity = 1;
+            }
+            
+            const flexContainer = this.closest('.flex');
+            const buttons = flexContainer.querySelectorAll('.quantity-btn');
+            const cartItemId = buttons[0].dataset.cartItemId;
+            
+            console.log('Updating from input - Cart Item ID:', cartItemId, 'Quantity:', newQuantity);
+            
+            try {
+                const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '{{ csrf_token() }}';
+                const response = await fetch('{{ route("cart.update") }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken
+                    },
+                    body: JSON.stringify({
+                        product_id: cartItemId,
+                        quantity: newQuantity
+                    })
+                });
+                
+                const data = await response.json();
+                console.log('Response:', data);
+                
+                if (!response.ok) {
+                    console.error('Failed to update quantity:', data);
+                    location.reload();
+                }
+            } catch (error) {
+                console.error('Error updating quantity:', error);
+                location.reload();
+            }
+        });
+    });
+    
+    console.log('Cart script setup complete');
 </script>
 </body></html>

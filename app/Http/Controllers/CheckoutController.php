@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\Cart;
 use App\Models\CartItem;
 use Illuminate\Http\Request;
 
@@ -21,25 +22,37 @@ class CheckoutController extends Controller
                     'image' => $item['image'] ?? $item['product_image'] ?? 'default.jpg',
                     'price' => $item['price'] ?? 0,
                     'quantity' => $item['quantity'] ?? 1,
+                    'user_name' => auth()->user()->name ?? 'Guest',
                 ];
             });
-        } else {
-            // Get cart items for authenticated user
-            $cartItems = CartItem::with('product')
-                ->where('user_id', auth()->id())
-                ->get();
+        } else if (auth()->check()) {
+            // Get user's cart and their items
+            $userCart = Cart::where('user_id', auth()->id())->first();
+            
+            if ($userCart) {
+                $cartItems = CartItem::where('cart_id', $userCart->id)
+                    ->with(['product', 'user'])
+                    ->get();
+            } else {
+                $cartItems = collect();
+            }
 
             // Transform to include all necessary data
-            $products = $cartItems->map(function($item) {
+            $products = $cartItems->filter(function($item) {
+                return $item->product !== null;
+            })->map(function($item) {
                 return (object)[
                     'id' => $item->id,
                     'product_id' => $item->product->id,
-                    'name' => $item->product->product_name,
+                    'name' => $item->product->product_name ?? 'Unknown Product',
                     'image' => $item->product->product_image ?? 'default.jpg',
-                    'price' => $item->product->price,
+                    'price' => $item->product->price ?? 0,
                     'quantity' => $item->quantity,
+                    'user_name' => $item->user->name ?? 'Unknown',
                 ];
             });
+        } else {
+            $products = collect();
         }
 
         $totalPrice = $products->sum(function($item) {

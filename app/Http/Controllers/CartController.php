@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\AddToCartRequest;
+use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Product;
 use App\Services\CartService;
@@ -34,26 +35,39 @@ class CartController extends Controller
                     'product_performance' => $item['product_performance'] ?? null,
                     'product_control' => $item['product_control'] ?? null,
                     'product_spin' => $item['product_spin'] ?? null,
+                    'user_name' => auth()->user()->name ?? 'Guest',
                 ];
             });
-        } else {
-            $cartItems = CartItem::with('product')
-                ->where('user_id', auth()->id())
-                ->get();
+        } else if (auth()->check()) {
+            // Get user's cart and their items
+            $userCart = Cart::where('user_id', auth()->id())->first();
+            
+            if ($userCart) {
+                $cartItems = CartItem::where('cart_id', $userCart->id)
+                    ->with(['product', 'user'])
+                    ->get();
 
-            $products = $cartItems->map(function($item) {
-                return (object)[
-                    'id' => $item->id,
-                    'product_id' => $item->product->id,
-                    'product_name' => $item->product->product_name,
-                    'product_image' => $item->product->product_image ?? 'default.jpg',
-                    'price' => $item->product->price,
-                    'quantity' => $item->quantity,
-                    'product_performance' => $item->product->product_performance ?? null,
-                    'product_control' => $item->product->product_control ?? null,
-                    'product_spin' => $item->product->product_spin ?? null,
-                ];
-            });
+                $products = $cartItems->filter(function($item) {
+                    return $item->product !== null;
+                })->map(function($item) {
+                    return (object)[
+                        'id' => $item->id,
+                        'product_id' => $item->product->id,
+                        'product_name' => $item->product->product_name ?? 'Unknown Product',
+                        'product_image' => $item->product->product_image ?? 'default.jpg',
+                        'price' => $item->product->price ?? 0,
+                        'quantity' => $item->quantity,
+                        'product_performance' => $item->product->product_performance ?? null,
+                        'product_control' => $item->product->product_control ?? null,
+                        'product_spin' => $item->product->product_spin ?? null,
+                        'user_name' => $item->user->name ?? 'Unknown',
+                    ];
+                });
+            } else {
+                $products = collect();
+            }
+        } else {
+            $products = collect();
         }
 
         $productCount = $products->count();
@@ -105,10 +119,11 @@ class CartController extends Controller
     public function update(Request $request)
     {
         $validated = $request->validate([
-            'product_id' => 'required|integer|exists:products,id',
+            'product_id' => 'required|integer',
             'quantity' => 'required|integer|min:1'
         ]);
 
+        // Try session-based cart first
         $cart = session()->get('cart', []);
 
         if (isset($cart[$validated['product_id']])) {
@@ -122,18 +137,25 @@ class CartController extends Controller
             ]);
         }
 
-        // Fallback to database-based cart
-        $cartItem = CartItem::where('product_id', $validated['product_id'])
-            ->where('user_id', auth()->id())
-            ->firstOrFail();
-
-        $cartItem->update(['quantity' => $validated['quantity']]);
+        // For database-based cart - treat product_id as CartItem ID if it's a large number
+        // Otherwise look up by product ID
+        if (auth()->check()) {
+            // First try to find CartItem by ID (passed as product_id for database items)
+            $cartItem = CartItem::find($validated['product_id']);
+            
+            if ($cartItem && $cartItem->user_id === auth()->id()) {
+                $cartItem->update(['quantity' => $validated['quantity']]);
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Cart updated',
+                    'quantity' => $validated['quantity']
+                ]);
+            }
+        }
 
         return response()->json([
-            'success' => true,
-            'message' => 'Cart updated',
-            'quantity' => $validated['quantity']
-        ]);
+            'success' => false,
+            'message' => 'Cart item not found'
+        ], 404);
     }
-
 }

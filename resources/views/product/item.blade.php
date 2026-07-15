@@ -184,10 +184,10 @@
 </section>
 </main>
 <!-- Footer Navigation Shell -->
-<footer class="w-full bg-on-surface dark:bg-surface-container-lowest border-t border-secondary/20">
+<footer class="w-full bg-on-surface border-t border-secondary/20">
 <div class="grid grid-cols-1 md:grid-cols-4 gap-gutter px-margin-desktop py-16 max-w-container-max mx-auto">
 <div class="space-y-6">
-<div class="font-headline-md text-headline-md font-bold text-surface dark:text-on-surface uppercase">PRO-SPIN</div>
+<div class="font-headline-md text-headline-md font-bold text-surface uppercase">PRO-SPIN</div>
 <p class="font-body-md text-body-md text-secondary-fixed-dim max-w-xs leading-relaxed">
                     Engineering elite pickleball equipment for athletes who refuse to compromise on speed, power, or precision.
                 </p>

@@ -15,18 +15,6 @@ Route::get('product', function () {
     return view('product.product');
 });
 
-Route::get('/login', function () {
-    return view('user.login');
-})->name('login');
-
-Route::post('/login', [UserController::class, 'login']);
-Route::post('/logout', [UserController::class, 'logout']);
-
-Route::post('/register', [UserController::class, 'register']);
-Route::get('/register', function () {
-    return view('user.register');
-})->name('register');
-
 
 Route::prefix('product')->group(function() {
     Route::get('/all', [ProductController::class, 'all'])->name('allproduct');
@@ -45,6 +33,13 @@ Route::prefix('blog')->group(function() {
     Route::get('/item', function() {
         return view('blog.item');
     })->name('blog.item');
+});
+
+// Routes for any authenticated user
+Route::middleware('auth')->group(function () {
+
+    Route::get('/profile/user-profile', [AdminController::class, 'profile'])
+        ->name('profile');
 });
 
 Route::middleware(['auth', 'admin'])->group(function () {
@@ -109,6 +104,9 @@ Route::middleware(['auth', 'admin'])->group(function () {
 
 Route::middleware(['auth'])->group(function () {
 
+    Route::get('/profile/user-profile', [AdminController::class, 'profile'])
+        ->name('profile');
+
     Route::prefix('cart')->group(function () {
         Route::get('/', [CartController::class, 'list'])->name('cart');
         Route::post('/cart/add/{product}', [CartController::class, 'add'])->name('cart.add');
@@ -142,3 +140,5 @@ Route::get('/product/item/{id}', [ProductController::class, 'show'])->name('prod
 Route::get('/', [ProductController::class, 'index'])->name('home');
 
 Route::resource('products', ProductController::class)->only(['index']);
+
+require __DIR__.'/auth.php';
